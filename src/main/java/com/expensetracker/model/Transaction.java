@@ -11,6 +11,7 @@ public abstract class Transaction {
     private String description;
     private LocalDate date;
     private Category category;
+    private TransactionStatus status;
 
     // Constructor
     public Transaction(int id, double amount, String description,
@@ -44,11 +45,19 @@ public abstract class Transaction {
         return category;
     }
 
+    public TransactionStatus getStatus() {
+        return status;
+    }
+
+
     // Setters
     public void setAmount(double amount) {
         this.amount = amount;
     }
 
+    public void setStatus(TransactionStatus status) {
+        this.status = status;
+    }
     public void setDescription(String description) {
         this.description = description;
     }
