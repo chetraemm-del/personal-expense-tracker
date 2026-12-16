@@ -3,7 +3,7 @@ package com.expensetracker.model;
 
 import java.time.LocalDate;
 
-// Abstract class សម្រាប់ Transaction ទាំងអស់
+
 public abstract class Transaction {
 
     private int id;
