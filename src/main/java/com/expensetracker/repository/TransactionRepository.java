@@ -1,3 +1,5 @@
+package com.expensetracker.repository;
+
 import com.expensetracker.model.Transaction;
 
 import java.util.List;

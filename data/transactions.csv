@@ -1,0 +1,5 @@
+id,type,amount,description
+1,INCOME,600,Monthly Salary
+2,EXPENSE,70,Dinnerid,type,amount,description
+3,INCOME,700,Monthly Salary
+4,EXPENSE,70,Food
