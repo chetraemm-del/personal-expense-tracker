@@ -43,7 +43,38 @@ public class CsvTransactionRepository implements TransactionRepository {
 
     @Override
     public void update(Transaction transaction) {
-
+        List<Transaction> transactions = findAll();
+        try(BufferedWriter writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)){
+            writer.write("id,type,amount,description,date,categoryId,status");
+            writer.newLine();
+            for(Transaction existingTransaction : transactions){
+                if(existingTransaction.getId() == transaction.getId()){
+                    writer.write(
+                            transaction.getId() + "," +
+                                    transaction.getType() + "," +
+                                    transaction.getAmount() + "," +
+                                    transaction.getDescription() + "," +
+                                    transaction.getDate() + "," +
+                                    transaction.getCategory().getCategoryId() + "," +
+                                    transaction.getStatus()
+                    );
+                    writer.newLine();
+                }else{
+                    writer.write(
+                            existingTransaction.getId() + "," +
+                                    existingTransaction.getType() + "," +
+                                    existingTransaction.getAmount() + "," +
+                                    existingTransaction.getDescription() + "," +
+                                    existingTransaction.getDate() + "," +
+                                    existingTransaction.getCategory().getCategoryId() + "," +
+                                    existingTransaction.getStatus()
+                    );
+                    writer.newLine();
+                }
+            }
+        }catch (IOException e){
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     @Override
