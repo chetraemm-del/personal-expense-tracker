@@ -3,10 +3,12 @@ package com.expensetracker.repository;
 import com.expensetracker.model.*;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +23,21 @@ public class CsvTransactionRepository implements TransactionRepository {
     }
     @Override
     public void add(Transaction transaction) {
+        try(BufferedWriter writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE, StandardOpenOption.APPEND)){
+            writer.write(
+                    transaction.getId() + "," +
+                            transaction.getType() + "," +
+                            transaction.getAmount() + "," +
+                            transaction.getDescription() + "," +
+                            transaction.getDate() + "," +
+                            transaction.getCategory().getCategoryId() + "," +
+                            transaction.getStatus()
+            );
+           writer.newLine();
 
+        }catch (IOException e){
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     @Override
@@ -46,7 +62,11 @@ public class CsvTransactionRepository implements TransactionRepository {
             reader.readLine(); // Skip header
             String line;
             while ((line = reader.readLine()) != null){
-               String [] data = line.split(",");
+                if (line.isBlank()) {
+                    continue;
+                }
+
+                String [] data = line.split(",");
                 int id = Integer.parseInt(data[0]);
 
                 TransactionType type = TransactionType.valueOf(data[1]);
@@ -66,7 +86,8 @@ public class CsvTransactionRepository implements TransactionRepository {
                 } else {
                     category = new Category(2, "Food", TransactionType.EXPENSE);
                 }
-
+                System.out.println("Current line: " + line);
+                System.out.println("Status value: " + data[6]);
                 TransactionStatus status = TransactionStatus.valueOf(data[6]);
 
 
@@ -98,5 +119,19 @@ public class CsvTransactionRepository implements TransactionRepository {
         for (Transaction transaction : transactions) {
             System.out.println(transaction);
         }
+        Category sale = new Category(
+                3,
+                "Food",
+                TransactionType.INCOME
+        );
+        Income income = new Income(
+                4,
+                25.50,
+                "Coffee",
+                LocalDate.now(),
+                sale
+        );
+        repository.add(income);
+
     }
 }

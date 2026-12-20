@@ -1,3 +1,4 @@
 id,type,amount,description,date,categoryId,status
 1,INCOME,600,Monthly Salary,2026-12-18,1,COMPLETED
 2,EXPENSE,70,Dinner,2026-12-18,2,COMPLETED
+3,EXPENSE,25.5,Coffee,2026-12-20,2,null

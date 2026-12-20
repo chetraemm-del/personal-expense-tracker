@@ -16,12 +16,12 @@ public abstract class Transaction {
     // Constructor
     public Transaction(int id, double amount, String description,
                        LocalDate date, Category category) {
-
         this.id = id;
         this.amount = amount;
         this.description = description;
         this.date = date;
         this.category = category;
+        this.status = TransactionStatus.COMPLETED;
     }
 
     // Getters
