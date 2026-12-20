@@ -131,6 +131,7 @@ public class CsvTransactionRepository implements TransactionRepository {
                 LocalDate.now(),
                 sale
         );
+        income.setStatus(TransactionStatus.COMPLETED);
         repository.add(income);
 
     }
