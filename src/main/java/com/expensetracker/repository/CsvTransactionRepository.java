@@ -34,6 +34,7 @@ public class CsvTransactionRepository implements TransactionRepository {
                             transaction.getStatus()
             );
            writer.newLine();
+            System.out.println("Writing status: " + transaction.getStatus());
 
         }catch (IOException e){
             System.out.println("Error: " + e.getMessage());
@@ -119,20 +120,20 @@ public class CsvTransactionRepository implements TransactionRepository {
         for (Transaction transaction : transactions) {
             System.out.println(transaction);
         }
-        Category sale = new Category(
-                3,
-                "Food",
-                TransactionType.INCOME
+        Category foodCategory = new Category(
+                2, "Food", TransactionType.EXPENSE
         );
-        Income income = new Income(
-                4,
-                25.50,
-                "Coffee",
-                LocalDate.now(),
-                sale
+
+        Expense expense = new Expense(
+                3, 25.50, "Coffee",
+                LocalDate.now(), foodCategory
         );
-        income.setStatus(TransactionStatus.COMPLETED);
-        repository.add(income);
+
+        System.out.println("Before add: " + expense.getStatus());
+
+        repository.add(expense);
+
+        System.out.println("After add: " + expense.getStatus());
 
     }
 }
