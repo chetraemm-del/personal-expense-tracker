@@ -34,7 +34,7 @@ public class CsvTransactionRepository implements TransactionRepository {
                             transaction.getStatus()
             );
            writer.newLine();
-            System.out.println("Writing status: " + transaction.getStatus());
+
 
         }catch (IOException e){
             System.out.println("Error: " + e.getMessage());
@@ -53,6 +53,15 @@ public class CsvTransactionRepository implements TransactionRepository {
 
     @Override
     public Optional<Transaction> findById(int id) {
+        List<Transaction> transactions = new ArrayList<>();
+        transactions = findAll();
+
+        for(Transaction transaction : transactions){
+            if( transaction.getId() == id){
+
+                return Optional.of(transaction);
+            }
+        }
         return Optional.empty();
     }
 
@@ -87,8 +96,7 @@ public class CsvTransactionRepository implements TransactionRepository {
                 } else {
                     category = new Category(2, "Food", TransactionType.EXPENSE);
                 }
-                System.out.println("Current line: " + line);
-                System.out.println("Status value: " + data[6]);
+
                 TransactionStatus status = TransactionStatus.valueOf(data[6]);
 
 
@@ -115,25 +123,9 @@ public class CsvTransactionRepository implements TransactionRepository {
 
     public static void main() {
         CsvTransactionRepository repository = new CsvTransactionRepository();
-        List<Transaction> transactions = repository.findAll();
+        Optional<Transaction> result = repository.findById(100);
 
-        for (Transaction transaction : transactions) {
-            System.out.println(transaction);
-        }
-        Category foodCategory = new Category(
-                2, "Food", TransactionType.EXPENSE
-        );
-
-        Expense expense = new Expense(
-                3, 25.50, "Coffee",
-                LocalDate.now(), foodCategory
-        );
-
-        System.out.println("Before add: " + expense.getStatus());
-
-        repository.add(expense);
-
-        System.out.println("After add: " + expense.getStatus());
+        System.out.println(result.isPresent());
 
     }
 }
