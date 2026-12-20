@@ -48,7 +48,29 @@ public class CsvTransactionRepository implements TransactionRepository {
 
     @Override
     public void deleteById(int id) {
+        List<Transaction> transactions = findAll();
+        try(BufferedWriter writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)){
+            writer.write("id,type,amount,description,date,categoryId,status");
+            writer.newLine();
+            for(Transaction transaction : transactions){
+                if(transaction.getId() != id){
+                    writer.write(
+                            transaction.getId() + "," +
+                                    transaction.getType() + "," +
+                                    transaction.getAmount() + "," +
+                                    transaction.getDescription() + "," +
+                                    transaction.getDate() + "," +
+                                    transaction.getCategory().getCategoryId() + "," +
+                                    transaction.getStatus()
+                    );
+                    writer.newLine();
+                }
+            }
 
+
+        }catch (IOException e){
+            System.out.println("Error: "  + e.getMessage());
+        }
     }
 
     @Override
@@ -126,6 +148,7 @@ public class CsvTransactionRepository implements TransactionRepository {
         Optional<Transaction> result = repository.findById(100);
 
         System.out.println(result.isPresent());
+        repository.deleteById(3);
 
     }
 }
