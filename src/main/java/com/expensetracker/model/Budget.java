@@ -65,6 +65,7 @@ public class Budget {
         return spentAmount > amountLimit;
     }
 
+
     @Override
     public String toString() {
         return String.format(

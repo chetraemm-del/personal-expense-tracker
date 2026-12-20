@@ -1,7 +1,6 @@
 package com.expensetracker.storage;
 
-import com.expensetracker.model.TransactionStatus;
-import com.expensetracker.model.TransactionType;
+import com.expensetracker.model.*;
 
 import java.time.LocalDate;
 
@@ -35,6 +34,26 @@ public class CsvParsingDemo {
                 id, type, amount, description, date, categoryId, status
         );
 
+        Category category1 = new Category(
+                1, "Salary", TransactionType.INCOME
+        );
+        Category category2 = new Category(
+                2, "Food", TransactionType.EXPENSE
+        );
+        Category category = categoryId == 1 ? category1 : category2;
+        Transaction transaction;
+
+        if (type == TransactionType.INCOME) {
+            transaction = new Income(
+                    id, amount, description, date, category
+            );
+        } else {
+            transaction = new Expense(
+                    id, amount, description, date, category
+            );
+        }
+        transaction.setStatus(status);
+        System.out.println(transaction);
 
 
     }
