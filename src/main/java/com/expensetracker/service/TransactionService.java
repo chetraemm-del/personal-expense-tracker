@@ -24,6 +24,16 @@ public class TransactionService {
                     "Transaction description cannot be empty."
             );
         }
+        if (transaction.getCategory() == null) {
+            throw new IllegalArgumentException(
+                    "Transaction category cannot be null."
+            );
+        }
+        if (transaction.getType() != transaction.getCategory().getType()) {
+            throw new IllegalArgumentException(
+                    "Transaction type does not match category type."
+            );
+        }
     }
     public void addTransaction(Transaction transaction){
         validateTransaction(transaction);
