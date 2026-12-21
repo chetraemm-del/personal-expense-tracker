@@ -10,9 +10,9 @@ import java.util.Optional;
 public class RepositoryTest {
 
     public static void main(String[] args) {
-
+        CategoryRepository categoryRepository = new CsvCategoryRepository();
         TransactionRepository repository =
-                new CsvTransactionRepository();
+                new CsvTransactionRepository(categoryRepository);
 
         // Test 1: Find All
         List<Transaction> transactions = repository.findAll();

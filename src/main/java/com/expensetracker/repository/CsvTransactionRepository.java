@@ -17,13 +17,16 @@ import java.util.Optional;
 public class CsvTransactionRepository implements TransactionRepository {
 
     private final Path path;
+    private final CategoryRepository categoryRepository;
 
-    public CsvTransactionRepository() {
+    public CsvTransactionRepository(CategoryRepository categoryRepository) {
         this.path = Path.of("data/transactions.csv");
+        this.categoryRepository = categoryRepository;
     }
     @Override
     public void add(Transaction transaction) {
         try(BufferedWriter writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE, StandardOpenOption.APPEND)){
+            writer.newLine();
             writer.write(
                     transaction.getId() + "," +
                             transaction.getType() + "," +
@@ -142,13 +145,10 @@ public class CsvTransactionRepository implements TransactionRepository {
 
                 int categoryId = Integer.parseInt(data[5]);
 
-                Category category;
-
-                if (categoryId == 1) {
-                    category = new Category(1, "Salary", TransactionType.INCOME);
-                } else {
-                    category = new Category(2, "Food", TransactionType.EXPENSE);
-                }
+                Category category = categoryRepository.findById(categoryId)
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "Category not found with ID: " + categoryId
+                        ));
 
                 TransactionStatus status = TransactionStatus.valueOf(data[6]);
 
@@ -174,12 +174,14 @@ public class CsvTransactionRepository implements TransactionRepository {
         return transactions;
     }
 
-    public static void main() {
-        CsvTransactionRepository repository = new CsvTransactionRepository();
+    public static void main(String[] args) {
+        CategoryRepository categoryRepository = new CsvCategoryRepository();
+
+        CsvTransactionRepository repository =
+                new CsvTransactionRepository(categoryRepository);
+
         Optional<Transaction> result = repository.findById(100);
 
         System.out.println(result.isPresent());
-        repository.deleteById(3);
-
     }
 }

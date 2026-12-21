@@ -72,7 +72,9 @@ public class CategoryServiceTest {
         System.out.println("\n--- Test 5: Trim Category Name ---");
 
         Category spacedName = new Category(
-                104, "   Transportation   ", TransactionType.EXPENSE
+                104,
+                "   Personal Care   ",
+                TransactionType.EXPENSE
         );
 
         try {

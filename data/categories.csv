@@ -7,3 +7,4 @@ id,name,type
 6,Education,EXPENSE
 7,Shopping,EXPENSE
 8,Investment,INCOME
+104,Personal Care,EXPENSE
