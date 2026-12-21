@@ -3,6 +3,8 @@ package com.expensetracker.service;
 import com.expensetracker.model.Transaction;
 import com.expensetracker.repository.TransactionRepository;
 
+import java.util.List;
+
 public class TransactionService {
 
     private final TransactionRepository transactionRepository;
@@ -50,5 +52,8 @@ public class TransactionService {
         }
 
         transactionRepository.deleteById(transaction.getId());
+    }
+    public List<Transaction> getAllTransactions(){
+        return transactionRepository.findAll();
     }
 }
