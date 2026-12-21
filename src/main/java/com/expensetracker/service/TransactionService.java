@@ -29,4 +29,16 @@ public class TransactionService {
         }
         transactionRepository.add(transaction);
     }
+    public void updateTransaction(Transaction transaction) {
+
+        validateTransaction(transaction);
+
+        if (transactionRepository.findById(transaction.getId()).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Transaction not found."
+            );
+        }
+
+        transactionRepository.update(transaction);
+    }
 }
