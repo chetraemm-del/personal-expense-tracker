@@ -37,7 +37,25 @@ public class CsvCategoryRepository implements CategoryRepository {
 
     @Override
     public void update(Category category) {
+        List<Category> categories = findAll();
+        try(BufferedWriter writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)){
+        writer.write("id,name,type");
+        writer.newLine();
+        for(Category existingCategory : categories){
+            if(existingCategory.getCategoryId() == category.getCategoryId()){
+                writer.write(category.getCategoryId() + "," + category.getName() + "," + category.getType());
+                writer.newLine();
+            }
 
+            else{
+                writer.write(existingCategory.getCategoryId() + "," + existingCategory.getName() + "," + existingCategory.getType());
+                writer.newLine();
+            }
+
+        }
+        }catch (IOException e){
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     @Override
