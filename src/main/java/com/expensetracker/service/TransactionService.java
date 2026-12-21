@@ -44,15 +44,15 @@ public class TransactionService {
 
         transactionRepository.update(transaction);
     }
-    public void deleteTransaction(Transaction transaction) {
+    public void deleteTransaction(int id) {
 
-        if (transactionRepository.findById(transaction.getId()).isEmpty()) {
+        if (transactionRepository.findById(id).isEmpty()){
             throw new IllegalArgumentException(
                     "Transaction not found."
             );
         }
 
-        transactionRepository.deleteById(transaction.getId());
+        transactionRepository.deleteById(id);
     }
     public List<Transaction> getAllTransactions(){
         return transactionRepository.findAll();
