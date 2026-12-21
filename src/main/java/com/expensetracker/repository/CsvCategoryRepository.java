@@ -1,6 +1,7 @@
 package com.expensetracker.repository;
 
 import com.expensetracker.model.Category;
+import com.expensetracker.model.Transaction;
 import com.expensetracker.model.TransactionType;
 
 
@@ -41,7 +42,24 @@ public class CsvCategoryRepository implements CategoryRepository {
 
     @Override
     public void deleteById(int id) {
+        List<Category> categories = findAll();
+        try(BufferedWriter writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)){
+            writer.write("id,name,type");
+            writer.newLine();
+            for(Category category : categories){
+                if(category.getCategoryId() != id){
+                    writer.write(
+                            category.getCategoryId() + "," +
+                                    category.getName() + "," +
+                                    category.getType()
+                    );
+                    writer.newLine();
+                }
+            }
 
+        }catch (IOException e){
+            System.out.println("Error: "  + e.getMessage());
+        }
     }
 
     @Override
