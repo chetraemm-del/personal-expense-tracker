@@ -37,7 +37,12 @@ public class CsvCategoryRepository implements CategoryRepository {
 
     @Override
     public Optional<Category> findById(int id) {
-
+        List<Category> categories = findAll();
+        for(Category category : categories){
+            if (category.getCategoryId() == id){
+                return Optional.of(category);
+            }
+        }
         return Optional.empty();
     }
 
