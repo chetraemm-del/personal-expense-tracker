@@ -24,6 +24,9 @@ public class TransactionService {
     }
     public void addTransaction(Transaction transaction){
         validateTransaction(transaction);
+        if (transactionRepository.findById(transaction.getId()).isPresent()) {
+            throw new IllegalArgumentException("Duplicate transaction ID");
+        }
         transactionRepository.add(transaction);
     }
 }
