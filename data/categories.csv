@@ -1,0 +1,9 @@
+id,name,type
+1,Salary,INCOME
+2,Food,EXPENSE
+3,Transportation,EXPENSE
+4,Freelance,INCOME
+5,Entertainment,EXPENSE
+6,Education,EXPENSE
+7,Shopping,EXPENSE
+8,Investment,INCOME
