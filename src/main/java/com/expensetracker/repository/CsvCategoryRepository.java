@@ -1,8 +1,14 @@
 package com.expensetracker.repository;
 
 import com.expensetracker.model.Category;
+import com.expensetracker.model.TransactionType;
 
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,7 +43,24 @@ public class CsvCategoryRepository implements CategoryRepository {
 
     @Override
     public List<Category> findAll() {
-
-        return List.of();
+        List<Category> categories = new ArrayList<>();
+        try(BufferedReader reader = Files.newBufferedReader(path)){
+            reader.readLine();
+            String line;
+            while ((line = reader.readLine() )!= null){
+                if(line.isBlank()){
+                    continue;
+                }
+                String [] data = line.split(",");
+                int id = Integer.parseInt(data[0]);
+                String name = data[1];
+                TransactionType type = TransactionType.valueOf(data[2]);
+                Category category = new Category(id, name, type);
+                categories.add(category);
+            }
+        }catch (IOException e){
+            System.out.println("Error: " + e.getMessage());
+        }
+        return categories;
     }
 }
