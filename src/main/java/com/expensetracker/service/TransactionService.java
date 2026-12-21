@@ -41,4 +41,14 @@ public class TransactionService {
 
         transactionRepository.update(transaction);
     }
+    public void deleteTransaction(Transaction transaction) {
+
+        if (transactionRepository.findById(transaction.getId()).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Transaction not found."
+            );
+        }
+
+        transactionRepository.deleteById(transaction.getId());
+    }
 }
