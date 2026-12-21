@@ -26,6 +26,7 @@ public class CsvCategoryRepository implements CategoryRepository {
     @Override
     public void add(Category category) {
         try(BufferedWriter writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE, StandardOpenOption.APPEND)){
+            writer.newLine();
             writer.write(
                     category.getCategoryId() + "," + category.getName() + "," + category.getType()
             );
