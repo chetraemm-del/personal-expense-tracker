@@ -1,5 +1,6 @@
 package com.expensetracker.service;
 
+import com.expensetracker.model.Transaction;
 import com.expensetracker.repository.TransactionRepository;
 
 public class TransactionService {
@@ -8,5 +9,17 @@ public class TransactionService {
 
     public TransactionService(TransactionRepository transactionRepository) {
         this.transactionRepository = transactionRepository;
+    }
+    public void validateTransaction (Transaction transaction){
+        if(transaction.getAmount() <= 0){
+            throw new IllegalArgumentException(
+                    "Transaction amount must be greater than zero."
+            );
+        }
+        if(transaction.getDescription() == null || transaction.getDescription().isBlank()){
+            throw new IllegalArgumentException(
+                    "Transaction description cannot be empty."
+            );
+        }
     }
 }
