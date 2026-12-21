@@ -22,4 +22,8 @@ public class TransactionService {
             );
         }
     }
+    public void addTransaction(Transaction transaction){
+        validateTransaction(transaction);
+        transactionRepository.add(transaction);
+    }
 }
