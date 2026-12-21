@@ -5,9 +5,11 @@ import com.expensetracker.model.TransactionType;
 
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -22,7 +24,14 @@ public class CsvCategoryRepository implements CategoryRepository {
 
     @Override
     public void add(Category category) {
-
+        try(BufferedWriter writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE, StandardOpenOption.APPEND)){
+            writer.write(
+                    category.getCategoryId() + "," + category.getName() + "," + category.getType()
+            );
+            writer.newLine();
+        }catch (IOException e){
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     @Override
