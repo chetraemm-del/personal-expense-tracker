@@ -195,4 +195,12 @@ public class TransactionService {
         return getMonthlyIncome(month, year)
                 - getMonthlyExpense(month, year);
     }
+    public Optional<Transaction> getHighestExpense() {
+        return transactionRepository.findAll()
+                .stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.EXPENSE)
+                .max(Comparator.comparingDouble(Transaction::getAmount));
+    }
+
 }
