@@ -250,5 +250,15 @@ public class TransactionService {
                 .stream().filter(transaction -> transaction.getType() == TransactionType.INCOME)
                 .collect(Collectors.groupingBy(transaction -> transaction.getCategory().getName(), Collectors.averagingDouble(Transaction::getAmount)));
     }
+    public Map<String, Long> getExpenseCountByCategory() {
+        return transactionRepository.findAll()
+                .stream().filter(transaction -> transaction.getType() == TransactionType.EXPENSE)
+                .collect(Collectors.groupingBy(transaction -> transaction.getCategory().getName(), Collectors.counting()));
+    }
+    public Map<String, Long> getIncomeCountByCategory() {
+        return transactionRepository.findAll()
+                .stream().filter(transaction -> transaction.getType() == TransactionType.INCOME)
+                .collect(Collectors.groupingBy(transaction -> transaction.getCategory().getName(), Collectors.counting()));
+    }
 
 }
