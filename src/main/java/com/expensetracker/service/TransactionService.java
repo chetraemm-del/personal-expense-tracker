@@ -139,4 +139,21 @@ public class TransactionService {
                 )
                 .toList();
     }
+
+    public List<Transaction> sortByDescriptionAscending() {
+        return transactionRepository.findAll()
+                .stream()
+                .sorted(Comparator.comparing(Transaction::getDescription))
+                .toList();
+    }
+
+    public List<Transaction> sortByDescriptionDescending() {
+        return transactionRepository.findAll()
+                .stream()
+                .sorted(
+                        Comparator.comparing(Transaction::getDescription)
+                                .reversed()
+                )
+                .toList();
+    }
 }
