@@ -443,5 +443,39 @@ public class TransactionService {
                 totalExpenseTransactions
         );
     }
+    public FinancialSummary getOverallFinancialSummary() {
+
+        List<Transaction> transactions = transactionRepository.findAll();
+
+        double totalIncome = transactions.stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.INCOME)
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+
+        double totalExpense = transactions.stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.EXPENSE)
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+
+        long totalIncomeTransactions = transactions.stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.INCOME)
+                .count();
+
+        long totalExpenseTransactions = transactions.stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.EXPENSE)
+                .count();
+
+        return new FinancialSummary(
+                totalIncome,
+                totalExpense,
+                transactions.size(),
+                totalIncomeTransactions,
+                totalExpenseTransactions
+        );
+    }
 
 }
