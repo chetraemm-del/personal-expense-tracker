@@ -114,4 +114,13 @@ public class TransactionService {
     public List<Transaction> sortByAmountAscending(){
         return transactionRepository.findAll().stream().sorted(Comparator.comparingDouble(Transaction::getAmount)).toList();
     }
+    public List<Transaction> sortByAmountDescending() {
+        return transactionRepository.findAll()
+                .stream()
+                .sorted(
+                        Comparator.comparingDouble(Transaction::getAmount)
+                                .reversed()
+                )
+                .toList();
+    }
 }
