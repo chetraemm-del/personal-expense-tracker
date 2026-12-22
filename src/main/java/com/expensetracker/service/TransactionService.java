@@ -232,5 +232,13 @@ public class TransactionService {
                         Collectors.summingDouble(Transaction::getAmount)
                 ));
     }
+    public Map<String, Double> getIncomeByCategory(){
+        return transactionRepository.findAll()
+                .stream().filter(transaction ->
+                        transaction.getType() == TransactionType.INCOME)
+                .collect(Collectors.groupingBy(transaction -> transaction.getCategory().getName(),
+                        Collectors.summingDouble(Transaction::getAmount)
+                ));
+    }
 
 }
