@@ -2,6 +2,7 @@ package com.expensetracker.service;
 
 import com.expensetracker.model.Category;
 import com.expensetracker.model.Transaction;
+import com.expensetracker.model.TransactionType;
 import com.expensetracker.repository.CategoryRepository;
 import com.expensetracker.repository.TransactionRepository;
 
@@ -90,5 +91,8 @@ public class TransactionService {
     }
     public Optional<Transaction> getTransactionById(int id){
         return transactionRepository.findById(id);
+    }
+    public List<Transaction> filterByType(TransactionType type){
+        return transactionRepository.findAll().stream().filter(transaction -> transaction.getType() == type).toList();
     }
 }
