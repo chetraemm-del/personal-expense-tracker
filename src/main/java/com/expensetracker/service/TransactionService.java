@@ -169,4 +169,26 @@ public class TransactionService {
     public double getBalance() {
         return getTotalIncome() - getTotalExpense();
     }
+    public double getMonthlyIncome(int month, int year) {
+        return transactionRepository.findAll()
+                .stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.INCOME)
+                .filter(transaction ->
+                        transaction.getDate().getMonthValue() == month
+                                && transaction.getDate().getYear() == year)
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+    }
+    public double getMonthlyExpense(int month, int year) {
+        return transactionRepository.findAll()
+                .stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.EXPENSE)
+                .filter(transaction ->
+                        transaction.getDate().getMonthValue() == month
+                                && transaction.getDate().getYear() == year)
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+    }
 }
