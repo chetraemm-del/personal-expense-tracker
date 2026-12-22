@@ -1,6 +1,7 @@
 package com.expensetracker.service;
 
 import com.expensetracker.model.Category;
+import com.expensetracker.model.FinancialSummary;
 import com.expensetracker.model.Transaction;
 import com.expensetracker.model.TransactionType;
 import com.expensetracker.repository.CategoryRepository;
@@ -402,6 +403,45 @@ public class TransactionService {
                 .entrySet()
                 .stream()
                 .min(Map.Entry.comparingByValue());
+    }
+    public FinancialSummary getMonthlyFinancialSummary(int month, int year) {
+
+        List<Transaction> transactions = transactionRepository.findAll()
+                .stream()
+                .filter(transaction ->
+                        transaction.getDate().getMonthValue() == month
+                                && transaction.getDate().getYear() == year)
+                .toList();
+
+        double totalIncome = transactions.stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.INCOME)
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+
+        double totalExpense = transactions.stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.EXPENSE)
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+
+        long totalIncomeTransactions = transactions.stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.INCOME)
+                .count();
+
+        long totalExpenseTransactions = transactions.stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.EXPENSE)
+                .count();
+
+        return new FinancialSummary(
+                totalIncome,
+                totalExpense,
+                transactions.size(),
+                totalIncomeTransactions,
+                totalExpenseTransactions
+        );
     }
 
 }
