@@ -341,5 +341,35 @@ public class TransactionService {
                         Collectors.averagingDouble(Transaction::getAmount)
                 ));
     }
+    public Map<String, Long> getMonthlyExpenseCountByCategory(
+            int month, int year
+    ) {
+        return transactionRepository.findAll()
+                .stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.EXPENSE)
+                .filter(transaction ->
+                        transaction.getDate().getMonthValue() == month
+                                && transaction.getDate().getYear() == year)
+                .collect(Collectors.groupingBy(
+                        transaction -> transaction.getCategory().getName(),
+                        Collectors.counting()
+                ));
+    }
+    public Map<String, Long> getMonthlyIncomeCountByCategory(
+            int month, int year
+    ) {
+        return transactionRepository.findAll()
+                .stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.INCOME)
+                .filter(transaction ->
+                        transaction.getDate().getMonthValue() == month
+                                && transaction.getDate().getYear() == year)
+                .collect(Collectors.groupingBy(
+                        transaction -> transaction.getCategory().getName(),
+                        Collectors.counting()
+                ));
+    }
 
 }
