@@ -266,5 +266,11 @@ public class TransactionService {
                 .stream()
                 .max(Map.Entry.comparingByValue());
     }
+    public Optional<Map.Entry<String, Double>> getLowestSpendingCategory() {
+        return getExpenseByCategory()
+                .entrySet()
+                .stream()
+                .min(Map.Entry.comparingByValue());
+    }
 
 }
