@@ -109,5 +109,19 @@ public class TransactionFilteringTest {
 
         List<Transaction> sortedByDateDesc = service.sortByDateDescending();
         sortedByDateDesc.forEach(System.out::println);
+
+        // Test 10: Sort by Description (Ascending)
+        System.out.println("\n===== SORT BY DESCRIPTION (A-Z) =====");
+
+        List<Transaction> sortedDescAsc = service.sortByDescriptionAscending();
+        sortedDescAsc.forEach(System.out::println);
+
+
+// Test 11: Sort by Description (Descending)
+        System.out.println("\n===== SORT BY DESCRIPTION (Z-A) =====");
+
+        List<Transaction> sortedDescDesc = service.sortByDescriptionDescending();
+        sortedDescDesc.forEach(System.out::println);
     }
+
 }
