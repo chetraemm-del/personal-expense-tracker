@@ -18,7 +18,7 @@ public class TransactionTypeValidationTest {
                 new CsvTransactionRepository(categoryRepository);
 
         TransactionService service =
-                new TransactionService(transactionRepository);
+                new TransactionService(transactionRepository, categoryRepository);
 
         // Test 1: Expense + Food (Valid)
         System.out.println("Test 1: Expense + Food");

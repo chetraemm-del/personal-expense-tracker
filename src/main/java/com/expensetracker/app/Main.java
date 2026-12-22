@@ -15,7 +15,7 @@ public class Main {
     public static void main(String[] args) {
         CategoryRepository categoryRepository = new CsvCategoryRepository();
         TransactionRepository repository = new CsvTransactionRepository(categoryRepository);
-        TransactionService transactionService = new TransactionService(repository);
+        TransactionService transactionService = new TransactionService(repository, categoryRepository);
         List<Transaction> transactions = transactionService.getAllTransactions();
         for(Transaction transaction : transactions){
             System.out.println(transaction);

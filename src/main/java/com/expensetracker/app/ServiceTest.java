@@ -16,7 +16,7 @@ public class ServiceTest {
                 new CsvTransactionRepository(categoryRepository);
 
         TransactionService service =
-                new TransactionService(repository);
+                new TransactionService(repository, categoryRepository);
 
         Category food = new Category(
                 2, "Food", TransactionType.EXPENSE
