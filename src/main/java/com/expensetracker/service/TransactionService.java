@@ -208,5 +208,11 @@ public class TransactionService {
                         transaction.getType() == TransactionType.EXPENSE)
                 .min(Comparator.comparingDouble(Transaction::getAmount));
     }
+    public Optional<Transaction> getHighestIncome(){
+        return transactionRepository.findAll()
+                .stream().filter(transaction ->
+                        transaction.getType() == TransactionType.INCOME)
+                .max(Comparator.comparingDouble(Transaction::getAmount));
+    }
 
 }
