@@ -166,4 +166,7 @@ public class TransactionService {
     public double getTotalExpense(){
         return transactionRepository.findAll().stream().filter(transaction -> transaction.getType() == TransactionType.EXPENSE).mapToDouble(Transaction::getAmount).sum();
     }
+    public double getBalance() {
+        return getTotalIncome() - getTotalExpense();
+    }
 }
