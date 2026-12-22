@@ -7,6 +7,7 @@ import com.expensetracker.repository.CategoryRepository;
 import com.expensetracker.repository.TransactionRepository;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -109,5 +110,8 @@ public class TransactionService {
                         !transaction.getDate().isBefore(startDate)
                                 && !transaction.getDate().isAfter(endDate))
                 .toList();
+    }
+    public List<Transaction> sortByAmountAscending(){
+        return transactionRepository.findAll().stream().sorted(Comparator.comparingDouble(Transaction::getAmount)).toList();
     }
 }
