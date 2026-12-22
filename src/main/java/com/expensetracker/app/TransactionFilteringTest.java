@@ -152,6 +152,33 @@ public class TransactionFilteringTest {
 
         expenseByCategory.forEach((category, total) ->
                 System.out.println(category + ": $" + total));
+        // Test 21: Top Spending Category
+        System.out.println("\n===== TOP SPENDING CATEGORY =====");
+        service.getTopSpendingCategory().ifPresentOrElse(
+                entry -> System.out.println(entry.getKey() + ": $" + entry.getValue()),
+                () -> System.out.println("No expense found.")
+        );
+
+// Test 22: Lowest Spending Category
+        System.out.println("\n===== LOWEST SPENDING CATEGORY =====");
+        service.getLowestSpendingCategory().ifPresentOrElse(
+                entry -> System.out.println(entry.getKey() + ": $" + entry.getValue()),
+                () -> System.out.println("No expense found.")
+        );
+
+// Test 23: Top Income Category
+        System.out.println("\n===== TOP INCOME CATEGORY =====");
+        service.getTopIncomeCategory().ifPresentOrElse(
+                entry -> System.out.println(entry.getKey() + ": $" + entry.getValue()),
+                () -> System.out.println("No income found.")
+        );
+
+// Test 24: Lowest Income Category
+        System.out.println("\n===== LOWEST INCOME CATEGORY =====");
+        service.getLowestIncomeCategory().ifPresentOrElse(
+                entry -> System.out.println(entry.getKey() + ": $" + entry.getValue()),
+                () -> System.out.println("No income found.")
+        );
     }
 
 }

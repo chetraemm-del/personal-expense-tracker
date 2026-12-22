@@ -272,5 +272,17 @@ public class TransactionService {
                 .stream()
                 .min(Map.Entry.comparingByValue());
     }
+    public Optional<Map.Entry<String, Double>> getTopIncomeCategory() {
+        return getIncomeByCategory()
+                .entrySet()
+                .stream()
+                .max(Map.Entry.comparingByValue());
+    }
+    public Optional<Map.Entry<String, Double>> getLowestIncomeCategory() {
+        return getIncomeByCategory()
+                .entrySet()
+                .stream()
+                .min(Map.Entry.comparingByValue());
+    }
 
 }
