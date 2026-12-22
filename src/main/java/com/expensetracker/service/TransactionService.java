@@ -1,9 +1,6 @@
 package com.expensetracker.service;
 
-import com.expensetracker.model.Category;
-import com.expensetracker.model.FinancialSummary;
-import com.expensetracker.model.Transaction;
-import com.expensetracker.model.TransactionType;
+import com.expensetracker.model.*;
 import com.expensetracker.repository.CategoryRepository;
 import com.expensetracker.repository.TransactionRepository;
 
@@ -517,6 +514,22 @@ public class TransactionService {
                 totalIncomeTransactions,
                 totalExpenseTransactions
         );
+    }
+    public Map<TransactionStatus, Long> getTransactionCountByStatus() {
+        return transactionRepository.findAll()
+                .stream()
+                .collect(Collectors.groupingBy(
+                        Transaction::getStatus,
+                        Collectors.counting()
+                ));
+    }
+    public Map<TransactionStatus, Double> getTransactionAmountByStatus() {
+        return transactionRepository.findAll()
+                .stream()
+                .collect(Collectors.groupingBy(
+                        Transaction::getStatus,
+                        Collectors.summingDouble(Transaction::getAmount)
+                ));
     }
 
 }
