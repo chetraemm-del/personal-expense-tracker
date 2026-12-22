@@ -122,6 +122,14 @@ public class TransactionFilteringTest {
 
         List<Transaction> sortedDescDesc = service.sortByDescriptionDescending();
         sortedDescDesc.forEach(System.out::println);
+        // Test 12: Total Income
+        System.out.println("\n===== TOTAL INCOME =====");
+        System.out.println("Total Income: $" + service.getTotalIncome());
+
+// Test 13: Total Expense
+        System.out.println("\n===== TOTAL EXPENSE =====");
+        System.out.println("Total Expense: $" + service.getTotalExpense());
+
     }
 
 }
