@@ -1,6 +1,8 @@
 package com.expensetracker.service;
 
+import com.expensetracker.model.Category;
 import com.expensetracker.model.Transaction;
+import com.expensetracker.repository.CategoryRepository;
 import com.expensetracker.repository.TransactionRepository;
 
 import java.util.List;
@@ -9,27 +11,46 @@ import java.util.Optional;
 public class TransactionService {
 
     private final TransactionRepository transactionRepository;
+    private final CategoryRepository categoryRepository;
 
-    public TransactionService(TransactionRepository transactionRepository) {
+    public TransactionService(TransactionRepository transactionRepository, CategoryRepository categoryRepository) {
         this.transactionRepository = transactionRepository;
+        this.categoryRepository = categoryRepository;
     }
-    private void validateTransaction(Transaction transaction){
-        if(transaction.getAmount() <= 0){
+    private void validateTransaction(Transaction transaction) {
+
+        if (transaction == null) {
+            throw new IllegalArgumentException(
+                    "Transaction cannot be null."
+            );
+        }
+
+        if (transaction.getAmount() <= 0) {
             throw new IllegalArgumentException(
                     "Transaction amount must be greater than zero."
             );
         }
-        if(transaction.getDescription() == null || transaction.getDescription().isBlank()){
+
+        if (transaction.getDescription() == null ||
+                transaction.getDescription().isBlank()) {
             throw new IllegalArgumentException(
                     "Transaction description cannot be empty."
             );
         }
+
         if (transaction.getCategory() == null) {
             throw new IllegalArgumentException(
                     "Transaction category cannot be null."
             );
         }
-        if (transaction.getType() != transaction.getCategory().getType()) {
+
+        Category existingCategory = categoryRepository
+                .findById(transaction.getCategory().getCategoryId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Category not found."
+                ));
+
+        if (transaction.getType() != existingCategory.getType()) {
             throw new IllegalArgumentException(
                     "Transaction type does not match category type."
             );
