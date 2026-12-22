@@ -6,6 +6,7 @@ import com.expensetracker.model.TransactionType;
 import com.expensetracker.repository.CategoryRepository;
 import com.expensetracker.repository.TransactionRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -97,5 +98,16 @@ public class TransactionService {
     }
     public List<Transaction> filterByCategory(int categoryId){
         return transactionRepository.findAll().stream().filter(transaction -> transaction.getCategory().getCategoryId() == categoryId).toList();
+    }
+    public List<Transaction> filterByDateRange(
+            LocalDate startDate,
+            LocalDate endDate
+    ) {
+        return transactionRepository.findAll()
+                .stream()
+                .filter(transaction ->
+                        !transaction.getDate().isBefore(startDate)
+                                && !transaction.getDate().isAfter(endDate))
+                .toList();
     }
 }
