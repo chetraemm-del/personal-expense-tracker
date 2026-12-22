@@ -95,4 +95,7 @@ public class TransactionService {
     public List<Transaction> filterByType(TransactionType type){
         return transactionRepository.findAll().stream().filter(transaction -> transaction.getType() == type).toList();
     }
+    public List<Transaction> filterByCategory(int categoryId){
+        return transactionRepository.findAll().stream().filter(transaction -> transaction.getCategory().getCategoryId() == categoryId).toList();
+    }
 }
