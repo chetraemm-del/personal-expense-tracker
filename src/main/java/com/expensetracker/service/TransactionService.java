@@ -191,4 +191,8 @@ public class TransactionService {
                 .mapToDouble(Transaction::getAmount)
                 .sum();
     }
+    public double getMonthlyBalance(int month, int year) {
+        return getMonthlyIncome(month, year)
+                - getMonthlyExpense(month, year);
+    }
 }

@@ -130,6 +130,12 @@ public class TransactionFilteringTest {
         System.out.println("\n===== TOTAL EXPENSE =====");
         System.out.println("Total Expense: $" + service.getTotalExpense());
 
+        System.out.println("Monthly Income: $"
+                + service.getMonthlyIncome(12, 2026));
+
+        System.out.println("Monthly Expense: $"
+                + service.getMonthlyExpense(12, 2026));
+
     }
 
 }
