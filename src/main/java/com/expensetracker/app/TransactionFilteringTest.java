@@ -54,5 +54,17 @@ public class TransactionFilteringTest {
         }
 
         System.out.println("Total Expense Transactions: " + expenses.size());
+
+        // Test 3: Filter by Category
+        System.out.println("\n===== FOOD TRANSACTIONS =====");
+
+        List<Transaction> foodTransactions =
+                service.filterByCategory(2);
+
+        foodTransactions.forEach(System.out::println);
+
+        System.out.println(
+                "Total Food Transactions: " + foodTransactions.size()
+        );
     }
 }
