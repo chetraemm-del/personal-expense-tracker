@@ -81,5 +81,12 @@ public class TransactionFilteringTest {
         System.out.println(
                 "Total Transactions: " + dateTransactions.size()
         );
+        // Test 6: Sort by Amount (Ascending)
+        System.out.println("\n===== SORT BY AMOUNT (ASCENDING) =====");
+
+        List<Transaction> sortedByAmount =
+                service.sortByAmountAscending();
+
+        sortedByAmount.forEach(System.out::println);
     }
 }
