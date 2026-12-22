@@ -96,5 +96,18 @@ public class TransactionFilteringTest {
                 service.sortByAmountDescending();
 
         sortedDescending.forEach(System.out::println);
+
+        // Test 8: Sort by Date (Ascending)
+        System.out.println("\n===== SORT BY DATE (ASCENDING) =====");
+
+        List<Transaction> sortedByDateAsc = service.sortByDateAscending();
+        sortedByDateAsc.forEach(System.out::println);
+
+
+// Test 9: Sort by Date (Descending)
+        System.out.println("\n===== SORT BY DATE (DESCENDING) =====");
+
+        List<Transaction> sortedByDateDesc = service.sortByDateDescending();
+        sortedByDateDesc.forEach(System.out::println);
     }
 }
