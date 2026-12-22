@@ -156,4 +156,14 @@ public class TransactionService {
                 )
                 .toList();
     }
+    public double getTotalIncome() {
+        return transactionRepository.findAll()
+                .stream()
+                .filter(transaction -> transaction.getType() == TransactionType.INCOME)
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+    }
+    public double getTotalExpense(){
+        return transactionRepository.findAll().stream().filter(transaction -> transaction.getType() == TransactionType.EXPENSE).mapToDouble(Transaction::getAmount).sum();
+    }
 }
