@@ -1,0 +1,58 @@
+
+package com.expensetracker.app;
+
+import com.expensetracker.model.Transaction;
+import com.expensetracker.model.TransactionType;
+import com.expensetracker.repository.CategoryRepository;
+import com.expensetracker.repository.CsvCategoryRepository;
+import com.expensetracker.repository.CsvTransactionRepository;
+import com.expensetracker.repository.TransactionRepository;
+import com.expensetracker.service.TransactionService;
+
+import java.util.List;
+
+public class TransactionFilteringTest {
+
+    public static void main(String[] args) {
+
+        CategoryRepository categoryRepository =
+                new CsvCategoryRepository();
+
+        TransactionRepository transactionRepository =
+                new CsvTransactionRepository(categoryRepository);
+
+        TransactionService service =
+                new TransactionService(
+                        transactionRepository,
+                        categoryRepository
+                );
+
+        // Test 1: Filter INCOME
+        System.out.println("===== INCOME TRANSACTIONS =====");
+
+        List<Transaction> incomes =
+                service.filterByType(TransactionType.INCOME);
+
+        if (incomes.isEmpty()) {
+            System.out.println("No income transactions found.");
+        } else {
+            incomes.forEach(System.out::println);
+        }
+
+        System.out.println("Total Income Transactions: " + incomes.size());
+
+        // Test 2: Filter EXPENSE
+        System.out.println("\n===== EXPENSE TRANSACTIONS =====");
+
+        List<Transaction> expenses =
+                service.filterByType(TransactionType.EXPENSE);
+
+        if (expenses.isEmpty()) {
+            System.out.println("No expense transactions found.");
+        } else {
+            expenses.forEach(System.out::println);
+        }
+
+        System.out.println("Total Expense Transactions: " + expenses.size());
+    }
+}
