@@ -88,5 +88,13 @@ public class TransactionFilteringTest {
                 service.sortByAmountAscending();
 
         sortedByAmount.forEach(System.out::println);
+
+        // Test 7: Sort by Amount (Descending)
+        System.out.println("\n===== SORT BY AMOUNT (DESCENDING) =====");
+
+        List<Transaction> sortedDescending =
+                service.sortByAmountDescending();
+
+        sortedDescending.forEach(System.out::println);
     }
 }
