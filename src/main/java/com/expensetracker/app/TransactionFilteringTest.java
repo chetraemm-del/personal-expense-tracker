@@ -9,6 +9,7 @@ import com.expensetracker.repository.CsvTransactionRepository;
 import com.expensetracker.repository.TransactionRepository;
 import com.expensetracker.service.TransactionService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public class TransactionFilteringTest {
@@ -65,6 +66,20 @@ public class TransactionFilteringTest {
 
         System.out.println(
                 "Total Food Transactions: " + foodTransactions.size()
+        );
+        // Test 5: Filter by Date Range
+        System.out.println("\n===== TRANSACTIONS BY DATE RANGE =====");
+
+        LocalDate startDate = LocalDate.of(2026, 12, 1);
+        LocalDate endDate = LocalDate.of(2026, 12, 10);
+
+        List<Transaction> dateTransactions =
+                service.filterByDateRange(startDate, endDate);
+
+        dateTransactions.forEach(System.out::println);
+
+        System.out.println(
+                "Total Transactions: " + dateTransactions.size()
         );
     }
 }
