@@ -260,5 +260,11 @@ public class TransactionService {
                 .stream().filter(transaction -> transaction.getType() == TransactionType.INCOME)
                 .collect(Collectors.groupingBy(transaction -> transaction.getCategory().getName(), Collectors.counting()));
     }
+    public Optional<Map.Entry<String, Double>> getTopSpendingCategory() {
+        return getExpenseByCategory()
+                .entrySet()
+                .stream()
+                .max(Map.Entry.comparingByValue());
+    }
 
 }
