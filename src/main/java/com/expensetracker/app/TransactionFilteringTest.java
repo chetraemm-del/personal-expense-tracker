@@ -11,6 +11,7 @@ import com.expensetracker.service.TransactionService;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 public class TransactionFilteringTest {
 
@@ -135,7 +136,22 @@ public class TransactionFilteringTest {
 
         System.out.println("Monthly Expense: $"
                 + service.getMonthlyExpense(12, 2026));
+        // Test 17: Income by Category
+        System.out.println("\n===== INCOME BY CATEGORY =====");
 
+        Map<String, Double> incomeByCategory = service.getIncomeByCategory();
+
+        incomeByCategory.forEach((category, total) ->
+                System.out.println(category + ": $" + total));
+
+
+// Test 18: Expense by Category
+        System.out.println("\n===== EXPENSE BY CATEGORY =====");
+
+        Map<String, Double> expenseByCategory = service.getExpenseByCategory();
+
+        expenseByCategory.forEach((category, total) ->
+                System.out.println(category + ": $" + total));
     }
 
 }
