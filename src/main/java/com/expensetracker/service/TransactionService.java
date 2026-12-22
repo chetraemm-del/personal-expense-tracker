@@ -9,7 +9,9 @@ import com.expensetracker.repository.TransactionRepository;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class TransactionService {
 
@@ -219,6 +221,16 @@ public class TransactionService {
                 .stream().filter(transaction ->
                         transaction.getType() == TransactionType.INCOME)
                 .min(Comparator.comparingDouble(Transaction::getAmount));
+    }
+    public Map<String, Double> getExpenseByCategory() {
+        return transactionRepository.findAll()
+                .stream()
+                .filter(transaction ->
+                        transaction.getType() == TransactionType.EXPENSE)
+                .collect(Collectors.groupingBy(
+                        transaction -> transaction.getCategory().getName(),
+                        Collectors.summingDouble(Transaction::getAmount)
+                ));
     }
 
 }
