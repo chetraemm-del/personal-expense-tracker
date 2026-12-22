@@ -123,4 +123,20 @@ public class TransactionService {
                 )
                 .toList();
     }
+    public List<Transaction> sortByDateAscending() {
+        return transactionRepository.findAll()
+                .stream()
+                .sorted(Comparator.comparing(Transaction::getDate))
+                .toList();
+    }
+
+    public List<Transaction> sortByDateDescending() {
+        return transactionRepository.findAll()
+                .stream()
+                .sorted(
+                        Comparator.comparing(Transaction::getDate)
+                                .reversed()
+                )
+                .toList();
+    }
 }
