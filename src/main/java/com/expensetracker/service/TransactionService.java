@@ -371,5 +371,37 @@ public class TransactionService {
                         Collectors.counting()
                 ));
     }
+    public Optional<Map.Entry<String, Double>> getMonthlyTopSpendingCategory(
+            int month, int year
+    ) {
+        return getMonthlyExpenseByCategory(month, year)
+                .entrySet()
+                .stream()
+                .max(Map.Entry.comparingByValue());
+    }
+    public Optional<Map.Entry<String, Double>> getMonthlyLowestSpendingCategory(
+            int month, int year
+    ) {
+        return getMonthlyExpenseByCategory(month, year)
+                .entrySet()
+                .stream()
+                .min(Map.Entry.comparingByValue());
+    }
+    public Optional<Map.Entry<String, Double>> getMonthlyTopIncomeCategory(
+            int month, int year
+    ) {
+        return getMonthlyIncomeByCategory(month, year)
+                .entrySet()
+                .stream()
+                .max(Map.Entry.comparingByValue());
+    }
+    public Optional<Map.Entry<String, Double>> getMonthlyLowestIncomeCategory(
+            int month, int year
+    ) {
+        return getMonthlyIncomeByCategory(month, year)
+                .entrySet()
+                .stream()
+                .min(Map.Entry.comparingByValue());
+    }
 
 }
