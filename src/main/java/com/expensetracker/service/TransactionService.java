@@ -557,5 +557,19 @@ public class TransactionService {
                         Collectors.summingDouble(Transaction::getAmount)
                 ));
     }
+    private void validateMonthAndYear(int month, int year) {
+
+        if (month < 1 || month > 12) {
+            throw new IllegalArgumentException(
+                    "Month must be between 1 and 12."
+            );
+        }
+
+        if (year <= 0) {
+            throw new IllegalArgumentException(
+                    "Year must be greater than 0."
+            );
+        }
+    }
 
 }
