@@ -170,6 +170,7 @@ public class TransactionService {
         return getTotalIncome() - getTotalExpense();
     }
     public double getMonthlyIncome(int month, int year) {
+        validateMonthAndYear(month, year);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -181,6 +182,7 @@ public class TransactionService {
                 .sum();
     }
     public double getMonthlyExpense(int month, int year) {
+        validateMonthAndYear(month, year);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -192,6 +194,7 @@ public class TransactionService {
                 .sum();
     }
     public double getMonthlyBalance(int month, int year) {
+        validateMonthAndYear(month, year);
         return getMonthlyIncome(month, year)
                 - getMonthlyExpense(month, year);
     }
@@ -283,6 +286,7 @@ public class TransactionService {
                 .min(Map.Entry.comparingByValue());
     }
     public Map<String, Double> getMonthlyExpenseByCategory(int month, int year) {
+        validateMonthAndYear(month, year);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -296,6 +300,7 @@ public class TransactionService {
                 ));
     }
     public Map<String, Double> getMonthlyIncomeByCategory(int month, int year) {
+        validateMonthAndYear(month, year);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -311,6 +316,7 @@ public class TransactionService {
     public Map<String, Double> getMonthlyAverageExpenseByCategory(
             int month, int year
     ) {
+        validateMonthAndYear(month, year);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -326,6 +332,7 @@ public class TransactionService {
     public Map<String, Double> getMonthlyAverageIncomeByCategory(
             int month, int year
     ) {
+        validateMonthAndYear(month, year);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -342,6 +349,7 @@ public class TransactionService {
     public Map<String, Long> getMonthlyExpenseCountByCategory(
             int month, int year
     ) {
+        validateMonthAndYear(month, year);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -357,6 +365,7 @@ public class TransactionService {
     public Map<String, Long> getMonthlyIncomeCountByCategory(
             int month, int year
     ) {
+        validateMonthAndYear(month, year);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -372,6 +381,7 @@ public class TransactionService {
     public Optional<Map.Entry<String, Double>> getMonthlyTopSpendingCategory(
             int month, int year
     ) {
+        validateMonthAndYear(month, year);
         return getMonthlyExpenseByCategory(month, year)
                 .entrySet()
                 .stream()
@@ -388,6 +398,7 @@ public class TransactionService {
     public Optional<Map.Entry<String, Double>> getMonthlyTopIncomeCategory(
             int month, int year
     ) {
+        validateMonthAndYear(month, year);
         return getMonthlyIncomeByCategory(month, year)
                 .entrySet()
                 .stream()
@@ -402,6 +413,7 @@ public class TransactionService {
                 .min(Map.Entry.comparingByValue());
     }
     public FinancialSummary getMonthlyFinancialSummary(int month, int year) {
+        validateMonthAndYear(month, year);
 
         List<Transaction> transactions = transactionRepository.findAll()
                 .stream()
@@ -534,6 +546,7 @@ public class TransactionService {
     public Map<TransactionStatus, Long> getMonthlyTransactionCountByStatus(
             int month, int year
     ) {
+        validateMonthAndYear(month, year);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -547,6 +560,7 @@ public class TransactionService {
     public Map<TransactionStatus, Double> getMonthlyTransactionAmountByStatus(
             int month, int year
     ) {
+        validateMonthAndYear(month, year);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -571,5 +585,6 @@ public class TransactionService {
             );
         }
     }
+
 
 }
