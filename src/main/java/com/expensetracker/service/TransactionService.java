@@ -544,5 +544,18 @@ public class TransactionService {
                         Collectors.counting()
                 ));
     }
+    public Map<TransactionStatus, Double> getMonthlyTransactionAmountByStatus(
+            int month, int year
+    ) {
+        return transactionRepository.findAll()
+                .stream()
+                .filter(transaction ->
+                        transaction.getDate().getMonthValue() == month
+                                && transaction.getDate().getYear() == year)
+                .collect(Collectors.groupingBy(
+                        Transaction::getStatus,
+                        Collectors.summingDouble(Transaction::getAmount)
+                ));
+    }
 
 }
