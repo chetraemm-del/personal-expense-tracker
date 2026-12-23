@@ -104,6 +104,7 @@ public class TransactionService {
             LocalDate startDate,
             LocalDate endDate
     ) {
+        validateDateRange(startDate, endDate);
         return transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -490,6 +491,7 @@ public class TransactionService {
             LocalDate startDate,
             LocalDate endDate
     ) {
+        validateDateRange(startDate, endDate);
         List<Transaction> transactions = transactionRepository.findAll()
                 .stream()
                 .filter(transaction ->
@@ -585,6 +587,24 @@ public class TransactionService {
             );
         }
     }
+    private void validateDateRange(LocalDate startDate, LocalDate endDate) {
 
+        if (startDate == null) {
+            throw new IllegalArgumentException(
+                    "Start date cannot be null."
+            );
+        }
 
+        if (endDate == null) {
+            throw new IllegalArgumentException(
+                    "End date cannot be null."
+            );
+        }
+
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException(
+                    "Start date cannot be after end date."
+            );
+        }
+    }
 }
