@@ -20,7 +20,15 @@ public class CsvTransactionRepository implements TransactionRepository {
     private final CategoryRepository categoryRepository;
 
     public CsvTransactionRepository(CategoryRepository categoryRepository) {
-        this.path = Path.of("data/transactions.csv");
+        this(Path.of("data/transactions.csv"), categoryRepository);
+    }
+
+    // Constructor for testing
+    public CsvTransactionRepository(
+            Path path,
+            CategoryRepository categoryRepository
+    ) {
+        this.path = path;
         this.categoryRepository = categoryRepository;
     }
     @Override

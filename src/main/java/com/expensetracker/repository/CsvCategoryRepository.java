@@ -20,9 +20,13 @@ public class CsvCategoryRepository implements CategoryRepository {
     private final Path path;
 
     public CsvCategoryRepository() {
-        this.path = Path.of("data/categories.csv");
+        this(Path.of("data/categories.csv"));
     }
 
+    // Constructor for testing
+    public CsvCategoryRepository(Path path) {
+        this.path = path;
+    }
     @Override
     public void add(Category category) {
         try(BufferedWriter writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE, StandardOpenOption.APPEND)){

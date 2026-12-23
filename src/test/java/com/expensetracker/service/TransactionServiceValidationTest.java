@@ -2,6 +2,9 @@
 package com.expensetracker.service;
 
 import com.expensetracker.model.*;
+import com.expensetracker.FakeCategoryRepository;
+import com.expensetracker.FakeTransactionRepository;
+import com.expensetracker.TransactionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -4,7 +4,7 @@ package com.expensetracker.app;
 import com.expensetracker.model.*;
 import com.expensetracker.repository.CsvTransactionRepository;
 import com.expensetracker.repository.CsvCategoryRepository;
-import com.expensetracker.service.TransactionService;
+import com.expensetracker.TransactionService;
 
 import java.time.LocalDate;
 

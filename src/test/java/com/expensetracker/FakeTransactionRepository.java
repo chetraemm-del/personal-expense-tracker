@@ -1,5 +1,5 @@
 
-package com.expensetracker.service;
+package com.expensetracker;
 
 import com.expensetracker.model.Transaction;
 import com.expensetracker.repository.TransactionRepository;

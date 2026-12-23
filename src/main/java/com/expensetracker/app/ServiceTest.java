@@ -2,7 +2,7 @@ package com.expensetracker.app;
 
 import com.expensetracker.model.*;
 import com.expensetracker.repository.*;
-import com.expensetracker.service.TransactionService;
+import com.expensetracker.TransactionService;
 
 import java.time.LocalDate;
 import java.util.List;

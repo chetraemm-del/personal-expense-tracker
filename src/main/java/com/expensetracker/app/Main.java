@@ -5,7 +5,7 @@ import com.expensetracker.repository.CategoryRepository;
 import com.expensetracker.repository.CsvCategoryRepository;
 import com.expensetracker.repository.CsvTransactionRepository;
 import com.expensetracker.repository.TransactionRepository;
-import com.expensetracker.service.TransactionService;
+import com.expensetracker.TransactionService;
 
 import java.util.List;
 
