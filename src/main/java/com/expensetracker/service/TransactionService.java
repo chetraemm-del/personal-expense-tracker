@@ -158,22 +158,28 @@ public class TransactionService {
                 .toList();
     }
     public double getTotalIncome() {
-        return transactionRepository.findAll()
-                .stream()
-                .filter(transaction -> transaction.getType() == TransactionType.INCOME)
+        return transactionRepository.findAll().stream()
+                .filter(this::isCompleted)
+                .filter(t -> t.getType() == TransactionType.INCOME)
                 .mapToDouble(Transaction::getAmount)
                 .sum();
     }
-    public double getTotalExpense(){
-        return transactionRepository.findAll().stream().filter(transaction -> transaction.getType() == TransactionType.EXPENSE).mapToDouble(Transaction::getAmount).sum();
+
+    public double getTotalExpense() {
+        return transactionRepository.findAll().stream()
+                .filter(this::isCompleted)
+                .filter(t -> t.getType() == TransactionType.EXPENSE)
+                .mapToDouble(Transaction::getAmount)
+                .sum();
     }
+
     public double getBalance() {
         return getTotalIncome() - getTotalExpense();
     }
     public double getMonthlyIncome(int month, int year) {
         validateMonthAndYear(month, year);
         return transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getType() == TransactionType.INCOME)
                 .filter(transaction ->
@@ -185,7 +191,7 @@ public class TransactionService {
     public double getMonthlyExpense(int month, int year) {
         validateMonthAndYear(month, year);
         return transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getType() == TransactionType.EXPENSE)
                 .filter(transaction ->
@@ -201,32 +207,32 @@ public class TransactionService {
     }
     public Optional<Transaction> getHighestExpense() {
         return transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getType() == TransactionType.EXPENSE)
                 .max(Comparator.comparingDouble(Transaction::getAmount));
     }
     public Optional<Transaction> getLowestExpense(){
         return transactionRepository.findAll()
-                .stream().filter(transaction ->
+                .stream().filter(this::isCompleted).filter(transaction ->
                         transaction.getType() == TransactionType.EXPENSE)
                 .min(Comparator.comparingDouble(Transaction::getAmount));
     }
     public Optional<Transaction> getHighestIncome(){
         return transactionRepository.findAll()
-                .stream().filter(transaction ->
+                .stream().filter(this::isCompleted).filter(transaction ->
                         transaction.getType() == TransactionType.INCOME)
                 .max(Comparator.comparingDouble(Transaction::getAmount));
     }
     public Optional<Transaction> getLowestIncome(){
         return transactionRepository.findAll()
-                .stream().filter(transaction ->
+                .stream().filter(this::isCompleted).filter(transaction ->
                         transaction.getType() == TransactionType.INCOME)
                 .min(Comparator.comparingDouble(Transaction::getAmount));
     }
     public Map<String, Double> getExpenseByCategory() {
         return transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getType() == TransactionType.EXPENSE)
                 .collect(Collectors.groupingBy(
@@ -236,7 +242,7 @@ public class TransactionService {
     }
     public Map<String, Double> getIncomeByCategory(){
         return transactionRepository.findAll()
-                .stream().filter(transaction ->
+                .stream().filter(this::isCompleted).filter(transaction ->
                         transaction.getType() == TransactionType.INCOME)
                 .collect(Collectors.groupingBy(transaction -> transaction.getCategory().getName(),
                         Collectors.summingDouble(Transaction::getAmount)
@@ -244,22 +250,22 @@ public class TransactionService {
     }
     public Map<String, Double> getAverageExpenseByCategory() {
         return transactionRepository.findAll()
-                .stream().filter(transaction -> transaction.getType() == TransactionType.EXPENSE)
+                .stream().filter(this::isCompleted).filter(transaction -> transaction.getType() == TransactionType.EXPENSE)
                 .collect(Collectors.groupingBy(transaction -> transaction.getCategory().getName(), Collectors.averagingDouble(Transaction::getAmount)));
     }
     public Map<String, Double> getAverageIncomeByCategory() {
         return transactionRepository.findAll()
-                .stream().filter(transaction -> transaction.getType() == TransactionType.INCOME)
+                .stream().filter(this::isCompleted).filter(transaction -> transaction.getType() == TransactionType.INCOME)
                 .collect(Collectors.groupingBy(transaction -> transaction.getCategory().getName(), Collectors.averagingDouble(Transaction::getAmount)));
     }
     public Map<String, Long> getExpenseCountByCategory() {
         return transactionRepository.findAll()
-                .stream().filter(transaction -> transaction.getType() == TransactionType.EXPENSE)
+                .stream().filter(this::isCompleted).filter(transaction -> transaction.getType() == TransactionType.EXPENSE)
                 .collect(Collectors.groupingBy(transaction -> transaction.getCategory().getName(), Collectors.counting()));
     }
     public Map<String, Long> getIncomeCountByCategory() {
         return transactionRepository.findAll()
-                .stream().filter(transaction -> transaction.getType() == TransactionType.INCOME)
+                .stream().filter(this::isCompleted).filter(transaction -> transaction.getType() == TransactionType.INCOME)
                 .collect(Collectors.groupingBy(transaction -> transaction.getCategory().getName(), Collectors.counting()));
     }
     public Optional<Map.Entry<String, Double>> getTopSpendingCategory() {
@@ -289,7 +295,7 @@ public class TransactionService {
     public Map<String, Double> getMonthlyExpenseByCategory(int month, int year) {
         validateMonthAndYear(month, year);
         return transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getType() == TransactionType.EXPENSE)
                 .filter(transaction ->
@@ -303,7 +309,7 @@ public class TransactionService {
     public Map<String, Double> getMonthlyIncomeByCategory(int month, int year) {
         validateMonthAndYear(month, year);
         return transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getType() == TransactionType.INCOME)
                 .filter(transaction ->
@@ -319,7 +325,7 @@ public class TransactionService {
     ) {
         validateMonthAndYear(month, year);
         return transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getType() == TransactionType.EXPENSE)
                 .filter(transaction ->
@@ -335,7 +341,7 @@ public class TransactionService {
     ) {
         validateMonthAndYear(month, year);
         return transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getType() == TransactionType.INCOME)
 
@@ -352,7 +358,7 @@ public class TransactionService {
     ) {
         validateMonthAndYear(month, year);
         return transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getType() == TransactionType.EXPENSE)
                 .filter(transaction ->
@@ -368,7 +374,7 @@ public class TransactionService {
     ) {
         validateMonthAndYear(month, year);
         return transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getType() == TransactionType.INCOME)
                 .filter(transaction ->
@@ -417,7 +423,7 @@ public class TransactionService {
         validateMonthAndYear(month, year);
 
         List<Transaction> transactions = transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         transaction.getDate().getMonthValue() == month
                                 && transaction.getDate().getYear() == year)
@@ -455,7 +461,10 @@ public class TransactionService {
     }
     public FinancialSummary getOverallFinancialSummary() {
 
-        List<Transaction> transactions = transactionRepository.findAll();
+        List<Transaction> transactions = transactionRepository.findAll()
+                .stream()
+                .filter(this::isCompleted)
+                .toList();
 
         double totalIncome = transactions.stream()
                 .filter(transaction ->
@@ -493,7 +502,7 @@ public class TransactionService {
     ) {
         validateDateRange(startDate, endDate);
         List<Transaction> transactions = transactionRepository.findAll()
-                .stream()
+                .stream().filter(this::isCompleted)
                 .filter(transaction ->
                         !transaction.getDate().isBefore(startDate)
                                 && !transaction.getDate().isAfter(endDate))
@@ -606,5 +615,8 @@ public class TransactionService {
                     "Start date cannot be after end date."
             );
         }
+    }
+    private boolean isCompleted(Transaction transaction) {
+        return transaction.getStatus() == TransactionStatus.COMPLETED;
     }
 }
