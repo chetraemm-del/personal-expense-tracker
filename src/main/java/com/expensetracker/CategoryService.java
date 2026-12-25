@@ -43,6 +43,7 @@ public class CategoryService {
     }
     public void addCategory(Category category){
         validateCategory(category);
+        validateCategoryId(category.getCategoryId());
         if (categoryRepository.findById(category.getCategoryId()).isPresent()) {
             throw new IllegalArgumentException("Duplicate category ID");
         }
@@ -61,7 +62,7 @@ public class CategoryService {
     public void updateCategory(Category category) {
 
         validateCategory(category);
-
+        validateCategoryId(category.getCategoryId());
         if (categoryRepository.findById(category.getCategoryId()).isEmpty()) {
             throw new IllegalArgumentException(
                     "Category not found."
@@ -83,7 +84,7 @@ public class CategoryService {
         categoryRepository.update(category);
     }
     public void deleteCategory(int id) {
-
+        validateCategoryId(id);
         if (categoryRepository.findById(id).isEmpty()){
             throw new IllegalArgumentException(
                     "Category not found."
@@ -96,6 +97,7 @@ public class CategoryService {
         return categoryRepository.findAll();
     }
     public Optional<Category> getCategoryById(int id){
+        validateCategoryId(id);
         return categoryRepository.findById(id);
     }
 }
