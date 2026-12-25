@@ -41,6 +41,24 @@ public class TransactionService {
             );
         }
 
+        if (transaction.getDate() == null) {
+            throw new IllegalArgumentException(
+                    "Transaction date cannot be null."
+            );
+        }
+
+        if (transaction.getType() == null) {
+            throw new IllegalArgumentException(
+                    "Transaction type cannot be null."
+            );
+        }
+
+        if (transaction.getStatus() == null) {
+            throw new IllegalArgumentException(
+                    "Transaction status cannot be null."
+            );
+        }
+
         if (transaction.getCategory() == null) {
             throw new IllegalArgumentException(
                     "Transaction category cannot be null."
