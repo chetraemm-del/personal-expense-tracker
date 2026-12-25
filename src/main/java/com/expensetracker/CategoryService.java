@@ -4,6 +4,7 @@ import com.expensetracker.model.Category;
 import com.expensetracker.repository.CategoryRepository;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 public class CategoryService {
@@ -11,7 +12,10 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
 
     public CategoryService(CategoryRepository categoryRepository) {
-        this.categoryRepository = categoryRepository;
+        this.categoryRepository = Objects.requireNonNull(
+                categoryRepository,
+                "CategoryRepository cannot be null."
+        );
     }
     private void validateCategory(Category category) {
         if (category == null) {
