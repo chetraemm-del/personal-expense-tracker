@@ -68,15 +68,15 @@ public class TransactionService {
     }
     public void addTransaction(Transaction transaction){
         validateTransaction(transaction);
+        validateTransactionId(transaction.getId());
         if (transactionRepository.findById(transaction.getId()).isPresent()) {
             throw new IllegalArgumentException("Duplicate transaction ID");
         }
         transactionRepository.add(transaction);
     }
     public void updateTransaction(Transaction transaction) {
-
         validateTransaction(transaction);
-
+        validateTransactionId(transaction.getId());
         if (transactionRepository.findById(transaction.getId()).isEmpty()) {
             throw new IllegalArgumentException(
                     "Transaction not found."
@@ -86,7 +86,7 @@ public class TransactionService {
         transactionRepository.update(transaction);
     }
     public void deleteTransaction(int id) {
-
+        validateTransactionId(id);
         if (transactionRepository.findById(id).isEmpty()){
             throw new IllegalArgumentException(
                     "Transaction not found."
@@ -99,6 +99,7 @@ public class TransactionService {
         return transactionRepository.findAll();
     }
     public Optional<Transaction> getTransactionById(int id){
+        validateTransactionId(id);
         return transactionRepository.findById(id);
     }
     public List<Transaction> filterByType(TransactionType type){
