@@ -59,6 +59,13 @@ public class TransactionService {
             );
         }
     }
+    private void validateTransactionId(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    "Transaction ID must be greater than 0."
+            );
+        }
+    }
     public void addTransaction(Transaction transaction){
         validateTransaction(transaction);
         if (transactionRepository.findById(transaction.getId()).isPresent()) {
