@@ -5,10 +5,7 @@ import com.expensetracker.repository.CategoryRepository;
 import com.expensetracker.repository.TransactionRepository;
 
 import java.time.LocalDate;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class TransactionService {
@@ -16,9 +13,19 @@ public class TransactionService {
     private final TransactionRepository transactionRepository;
     private final CategoryRepository categoryRepository;
 
-    public TransactionService(TransactionRepository transactionRepository, CategoryRepository categoryRepository) {
-        this.transactionRepository = transactionRepository;
-        this.categoryRepository = categoryRepository;
+    public TransactionService(
+            TransactionRepository transactionRepository,
+            CategoryRepository categoryRepository
+    ) {
+        this.transactionRepository = Objects.requireNonNull(
+                transactionRepository,
+                "TransactionRepository cannot be null."
+        );
+
+        this.categoryRepository = Objects.requireNonNull(
+                categoryRepository,
+                "CategoryRepository cannot be null."
+        );
     }
     private void validateTransaction(Transaction transaction) {
 
