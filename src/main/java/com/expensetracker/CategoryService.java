@@ -14,6 +14,11 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
     private void validateCategory(Category category) {
+        if (category == null) {
+            throw new IllegalArgumentException(
+                    "Category cannot be null."
+            );
+        }
 
         if (category.getName() == null || category.getName().isBlank()) {
             throw new IllegalArgumentException(
@@ -21,7 +26,20 @@ public class CategoryService {
             );
         }
 
+        if (category.getType() == null) {
+            throw new IllegalArgumentException(
+                    "Category type cannot be null."
+            );
+        }
+
         category.setName(category.getName().trim());
+    }
+    private void validateCategoryId(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    "Category ID must be greater than 0."
+            );
+        }
     }
     public void addCategory(Category category){
         validateCategory(category);
