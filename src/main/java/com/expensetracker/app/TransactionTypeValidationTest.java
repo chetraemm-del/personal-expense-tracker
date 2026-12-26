@@ -1,11 +1,11 @@
-
 package com.expensetracker.app;
 
 import com.expensetracker.model.*;
 import com.expensetracker.repository.CsvTransactionRepository;
 import com.expensetracker.repository.CsvCategoryRepository;
-import com.expensetracker.TransactionService;
+import com.expensetracker.service.TransactionService;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class TransactionTypeValidationTest {
@@ -28,12 +28,16 @@ public class TransactionTypeValidationTest {
         );
 
         Transaction expense = new Expense(
-                201, 50, "Lunch",
-                LocalDate.of(2026, 12, 21), food
+                201,
+                new BigDecimal("50.00"),
+                "Lunch",
+                LocalDate.of(2026, 12, 21),
+                food
         );
 
         service.addTransaction(expense);
         System.out.println("Passed: Valid Expense");
+
 
         // Test 2: Expense + Salary (Invalid)
         System.out.println("\nTest 2: Expense + Salary");
@@ -43,8 +47,11 @@ public class TransactionTypeValidationTest {
         );
 
         Transaction invalidExpense = new Expense(
-                202, 50, "Wrong Category",
-                LocalDate.of(2026, 12, 21), salary
+                202,
+                new BigDecimal("50.00"),
+                "Wrong Category",
+                LocalDate.of(2026, 12, 21),
+                salary
         );
 
         try {
@@ -54,6 +61,7 @@ public class TransactionTypeValidationTest {
             System.out.println("Passed: " + e.getMessage());
         }
 
+
         // Test 3: Income + Freelance (Valid)
         System.out.println("\nTest 3: Income + Freelance");
 
@@ -62,19 +70,26 @@ public class TransactionTypeValidationTest {
         );
 
         Transaction income = new Income(
-                203, 150, "Web Design",
-                LocalDate.of(2026, 12, 21), freelance
+                203,
+                new BigDecimal("150.00"),
+                "Web Design",
+                LocalDate.of(2026, 12, 21),
+                freelance
         );
 
         service.addTransaction(income);
         System.out.println("Passed: Valid Income");
 
+
         // Test 4: Expense + Null Category (Invalid)
         System.out.println("\nTest 4: Expense + Null Category");
 
         Transaction nullCategoryExpense = new Expense(
-                204, 50, "Unknown Category",
-                LocalDate.of(2026, 12, 21), null
+                204,
+                new BigDecimal("50.00"),
+                "Unknown Category",
+                LocalDate.of(2026, 12, 21),
+                null
         );
 
         try {

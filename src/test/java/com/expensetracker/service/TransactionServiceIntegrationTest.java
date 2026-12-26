@@ -1,15 +1,15 @@
-
 package com.expensetracker.service;
 
-import com.expensetracker.TransactionService;
 import com.expensetracker.model.*;
 import com.expensetracker.repository.CsvCategoryRepository;
 import com.expensetracker.repository.CsvTransactionRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -23,7 +23,7 @@ class TransactionServiceIntegrationTest {
 
     private CsvCategoryRepository categoryRepository;
     private CsvTransactionRepository transactionRepository;
-    private TransactionService  transactionService;
+    private TransactionService transactionService;
 
     private Category incomeCategory;
     private Category expenseCategory;
@@ -71,10 +71,19 @@ class TransactionServiceIntegrationTest {
                 .orElseThrow();
     }
 
+    // Helper method for BigDecimal assertions
+    private void assertMoney(String expected, BigDecimal actual) {
+        assertEquals(
+                0,
+                new BigDecimal(expected).compareTo(actual)
+        );
+    }
+
     private Income createIncome() {
+
         return new Income(
                 1,
-                1000,
+                new BigDecimal("1000.00"),
                 "Monthly Salary",
                 LocalDate.of(2026, 12, 1),
                 incomeCategory
@@ -82,9 +91,10 @@ class TransactionServiceIntegrationTest {
     }
 
     private Expense createExpense() {
+
         return new Expense(
                 2,
-                200,
+                new BigDecimal("200.00"),
                 "Food",
                 LocalDate.of(2026, 12, 2),
                 expenseCategory
@@ -101,7 +111,10 @@ class TransactionServiceIntegrationTest {
         transactionService.addTransaction(createIncome());
         transactionService.addTransaction(createExpense());
 
-        assertEquals(2, transactionService.getAllTransactions().size());
+        assertEquals(
+                2,
+                transactionService.getAllTransactions().size()
+        );
 
         Transaction savedIncome =
                 transactionService.getTransactionById(1)
@@ -111,10 +124,10 @@ class TransactionServiceIntegrationTest {
                 transactionService.getTransactionById(2)
                         .orElseThrow();
 
-        assertEquals(1000.0, savedIncome.getAmount(), 0.001);
+        assertMoney("1000.00", savedIncome.getAmount());
         assertEquals("Monthly Salary", savedIncome.getDescription());
 
-        assertEquals(200.0, savedExpense.getAmount(), 0.001);
+        assertMoney("200.00", savedExpense.getAmount());
         assertEquals(TransactionType.EXPENSE, savedExpense.getType());
     }
 
@@ -129,7 +142,7 @@ class TransactionServiceIntegrationTest {
 
         Income updatedIncome = new Income(
                 1,
-                1500,
+                new BigDecimal("1500.00"),
                 "Updated Salary",
                 LocalDate.of(2026, 12, 1),
                 incomeCategory
@@ -141,9 +154,13 @@ class TransactionServiceIntegrationTest {
                 transactionService.getTransactionById(1)
                         .orElseThrow();
 
-        assertEquals(1500.0, result.getAmount(), 0.001);
+        assertMoney("1500.00", result.getAmount());
         assertEquals("Updated Salary", result.getDescription());
-        assertEquals(1, transactionService.getAllTransactions().size());
+
+        assertEquals(
+                1,
+                transactionService.getAllTransactions().size()
+        );
     }
 
     // ==========================================
@@ -176,22 +193,19 @@ class TransactionServiceIntegrationTest {
         transactionService.addTransaction(createIncome());
         transactionService.addTransaction(createExpense());
 
-        assertEquals(
-                1000.0,
-                transactionService.getTotalIncome(),
-                0.001
+        assertMoney(
+                "1000.00",
+                transactionService.getTotalIncome()
         );
 
-        assertEquals(
-                200.0,
-                transactionService.getTotalExpense(),
-                0.001
+        assertMoney(
+                "200.00",
+                transactionService.getTotalExpense()
         );
 
-        assertEquals(
-                800.0,
-                transactionService.getBalance(),
-                0.001
+        assertMoney(
+                "800.00",
+                transactionService.getBalance()
         );
     }
 
@@ -206,7 +220,7 @@ class TransactionServiceIntegrationTest {
 
         Income duplicate = new Income(
                 1,
-                500,
+                new BigDecimal("500.00"),
                 "Another Salary",
                 LocalDate.of(2026, 12, 5),
                 incomeCategory
@@ -217,7 +231,10 @@ class TransactionServiceIntegrationTest {
                 () -> transactionService.addTransaction(duplicate)
         );
 
-        assertEquals(1, transactionService.getAllTransactions().size());
+        assertEquals(
+                1,
+                transactionService.getAllTransactions().size()
+        );
     }
 
     // ==========================================
@@ -251,16 +268,14 @@ class TransactionServiceIntegrationTest {
                 newTransactionService.getAllTransactions().size()
         );
 
-        assertEquals(
-                1000.0,
-                newTransactionService.getTotalIncome(),
-                0.001
+        assertMoney(
+                "1000.00",
+                newTransactionService.getTotalIncome()
         );
 
-        assertEquals(
-                200.0,
-                newTransactionService.getTotalExpense(),
-                0.001
+        assertMoney(
+                "200.00",
+                newTransactionService.getTotalExpense()
         );
     }
 }

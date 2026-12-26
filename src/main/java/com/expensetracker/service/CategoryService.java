@@ -1,4 +1,4 @@
-package com.expensetracker;
+package com.expensetracker.service;
 
 import com.expensetracker.model.Category;
 import com.expensetracker.repository.CategoryRepository;

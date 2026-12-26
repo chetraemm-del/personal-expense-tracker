@@ -4,14 +4,15 @@ import com.expensetracker.model.*;
 import com.expensetracker.repository.CategoryRepository;
 import com.expensetracker.FakeCategoryRepository;
 import com.expensetracker.FakeTransactionRepository;
-import com.expensetracker.TransactionService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TransactionServiceFinancialReportTest {
 
@@ -45,31 +46,40 @@ class TransactionServiceFinancialReportTest {
                 categoryRepository
         );
     }
+
+    // Helper method for BigDecimal assertions
+    private void assertMoney(String expected, BigDecimal actual) {
+        assertEquals(
+                0,
+                new BigDecimal(expected).compareTo(actual)
+        );
+    }
+
     private void addTestTransactions() {
 
         // COMPLETED
         Income income1 = new Income(
-                1, 1000, "Salary",
+                1, new BigDecimal("1000"), "Salary",
                 LocalDate.of(2026, 12, 1),
                 incomeCategory
         );
 
         Expense expense1 = new Expense(
-                4, 300, "Food",
+                4, new BigDecimal("300"), "Food",
                 LocalDate.of(2026, 12, 4),
                 expenseCategory
         );
 
         // PENDING
         Income income2 = new Income(
-                2, 500, "Freelance",
+                2, new BigDecimal("500"), "Freelance",
                 LocalDate.of(2026, 12, 5),
                 incomeCategory
         );
         income2.setStatus(TransactionStatus.PENDING);
 
         Expense expense2 = new Expense(
-                5, 100, "Coffee",
+                5, new BigDecimal("100"), "Coffee",
                 LocalDate.of(2026, 12, 6),
                 expenseCategory
         );
@@ -77,14 +87,14 @@ class TransactionServiceFinancialReportTest {
 
         // CANCELLED
         Income income3 = new Income(
-                3, 200, "Bonus",
+                3, new BigDecimal("200"), "Bonus",
                 LocalDate.of(2026, 12, 7),
                 incomeCategory
         );
         income3.setStatus(TransactionStatus.CANCELLED);
 
         Expense expense3 = new Expense(
-                6, 50, "Snacks",
+                6, new BigDecimal("50"), "Snacks",
                 LocalDate.of(2026, 12, 8),
                 expenseCategory
         );
@@ -102,53 +112,47 @@ class TransactionServiceFinancialReportTest {
     @Test
     void testTotalIncome() {
 
-        // Arrange
         addTestTransactions();
 
-        // Act
-        double actualIncome = transactionService.getTotalIncome();
+        BigDecimal actualIncome =
+                transactionService.getTotalIncome();
 
-        // Assert
-        assertEquals(1000.0, actualIncome, 0.001);
+        assertMoney("1000.00", actualIncome);
     }
+
     @Test
     void testTotalExpense() {
 
-        // Arrange
         addTestTransactions();
 
-        // Act
-        double actualExpense = transactionService.getTotalExpense();
+        BigDecimal actualExpense =
+                transactionService.getTotalExpense();
 
-        // Assert
-        assertEquals(300.0, actualExpense, 0.001);
+        assertMoney("300.00", actualExpense);
     }
+
     @Test
     void testBalance() {
 
-        // Arrange
         addTestTransactions();
 
-        // Act
-        double actualBalance = transactionService.getBalance();
+        BigDecimal actualBalance =
+                transactionService.getBalance();
 
-        // Assert
-        assertEquals(700.0, actualBalance, 0.001);
+        assertMoney("700.00", actualBalance);
     }
+
     @Test
     void testOverallFinancialSummary() {
 
-        // Arrange
         addTestTransactions();
 
-        // Act
         FinancialSummary summary =
                 transactionService.getOverallFinancialSummary();
 
-        // Assert
-        assertEquals(1000.0, summary.getTotalIncome(), 0.001);
-        assertEquals(300.0, summary.getTotalExpense(), 0.001);
-        assertEquals(700.0, summary.getBalance(), 0.001);
+        assertMoney("1000.00", summary.getTotalIncome());
+        assertMoney("300.00", summary.getTotalExpense());
+        assertMoney("700.00", summary.getBalance());
 
         assertEquals(2, summary.getTotalTransactions());
         assertEquals(1, summary.getTotalIncomeTransactions());
@@ -157,14 +161,15 @@ class TransactionServiceFinancialReportTest {
 
     @Test
     void testMonthlyFinancialSummary() {
+
         addTestTransactions();
 
         FinancialSummary summary =
                 transactionService.getMonthlyFinancialSummary(12, 2026);
 
-        assertEquals(1000.0, summary.getTotalIncome(), 0.001);
-        assertEquals(300.0, summary.getTotalExpense(), 0.001);
-        assertEquals(700.0, summary.getBalance(), 0.001);
+        assertMoney("1000.00", summary.getTotalIncome());
+        assertMoney("300.00", summary.getTotalExpense());
+        assertMoney("700.00", summary.getBalance());
 
         assertEquals(2, summary.getTotalTransactions());
         assertEquals(1, summary.getTotalIncomeTransactions());
@@ -173,308 +178,363 @@ class TransactionServiceFinancialReportTest {
 
     @Test
     void testMonthlyFinancialSummaryWithNoTransactions() {
+
         FinancialSummary summary =
                 transactionService.getMonthlyFinancialSummary(1, 2026);
 
-        assertEquals(0.0, summary.getTotalIncome(), 0.001);
-        assertEquals(0.0, summary.getTotalExpense(), 0.001);
-        assertEquals(0.0, summary.getBalance(), 0.001);
+        assertMoney("0.00", summary.getTotalIncome());
+        assertMoney("0.00", summary.getTotalExpense());
+        assertMoney("0.00", summary.getBalance());
+
         assertEquals(0, summary.getTotalTransactions());
     }
 
     @Test
     void testMonthlyFinancialSummaryExcludesOtherMonths() {
+
         addTestTransactions();
 
         FinancialSummary summary =
                 transactionService.getMonthlyFinancialSummary(1, 2026);
 
-        assertEquals(0.0, summary.getTotalIncome(), 0.001);
-        assertEquals(0.0, summary.getTotalExpense(), 0.001);
-        assertEquals(0.0, summary.getBalance(), 0.001);
+        assertMoney("0.00", summary.getTotalIncome());
+        assertMoney("0.00", summary.getTotalExpense());
+        assertMoney("0.00", summary.getBalance());
+
         assertEquals(0, summary.getTotalTransactions());
     }
 
     @Test
     void testMonthlyFinancialSummaryExcludesPendingAndCancelled() {
+
         addTestTransactions();
 
         FinancialSummary summary =
                 transactionService.getMonthlyFinancialSummary(12, 2026);
 
-        assertEquals(1000.0, summary.getTotalIncome(), 0.001);
-        assertEquals(300.0, summary.getTotalExpense(), 0.001);
+        assertMoney("1000.00", summary.getTotalIncome());
+        assertMoney("300.00", summary.getTotalExpense());
+
         assertEquals(2, summary.getTotalTransactions());
     }
 
-    @Test
-    void testHighestExpense() {
-        addExpandedTestTransactions();
-
-        Transaction highest = transactionService.getHighestExpense()
-                .orElseThrow();
-
-        assertEquals(300.0, highest.getAmount(), 0.001);
-        assertEquals("Food", highest.getCategory().getName());
-    }
-
-    @Test
-    void testLowestExpense() {
-        addExpandedTestTransactions();
-
-        Transaction lowest = transactionService.getLowestExpense()
-                .orElseThrow();
-
-        assertEquals(100.0, lowest.getAmount(), 0.001);
-        assertEquals("Food", lowest.getCategory().getName());
-    }
-
-    @Test
-    void testHighestIncome() {
-        addExpandedTestTransactions();
-
-        Transaction highest = transactionService.getHighestIncome()
-                .orElseThrow();
-
-        assertEquals(1000.0, highest.getAmount(), 0.001);
-        assertEquals("Salary", highest.getCategory().getName());
-    }
-
-    @Test
-    void testLowestIncome() {
-        addExpandedTestTransactions();
-
-        Transaction lowest = transactionService.getLowestIncome()
-                .orElseThrow();
-
-        assertEquals(300.0, lowest.getAmount(), 0.001);
-        assertEquals("Freelance", lowest.getCategory().getName());
-    }
-
-    @Test
-    void testExpenseByCategory() {
-        addExpandedTestTransactions();
-
-        Map<String, Double> expenses =
-                transactionService.getExpenseByCategory();
-
-        assertEquals(400.0, expenses.get("Food"), 0.001);
-        assertEquals(100.0, expenses.get("Transportation"), 0.001);
-        assertEquals(2, expenses.size());
-    }
-
-    @Test
-    void testIncomeByCategory() {
-        addExpandedTestTransactions();
-
-        Map<String, Double> incomes =
-                transactionService.getIncomeByCategory();
-
-        assertEquals(1500.0, incomes.get("Salary"), 0.001);
-        assertEquals(300.0, incomes.get("Freelance"), 0.001);
-        assertEquals(2, incomes.size());
-    }
-
-    @Test
-    void testAverageExpenseByCategory() {
-        addExpandedTestTransactions();
-
-        Map<String, Double> averages =
-                transactionService.getAverageExpenseByCategory();
-
-        assertEquals(200.0, averages.get("Food"), 0.001);
-        assertEquals(100.0, averages.get("Transportation"), 0.001);
-        assertEquals(2, averages.size());
-    }
-
-    @Test
-    void testAverageIncomeByCategory() {
-        addExpandedTestTransactions();
-
-        Map<String, Double> averages =
-                transactionService.getAverageIncomeByCategory();
-
-        assertEquals(750.0, averages.get("Salary"), 0.001);
-        assertEquals(300.0, averages.get("Freelance"), 0.001);
-        assertEquals(2, averages.size());
-    }
     private void addExpandedTestTransactions() {
+
         addTestTransactions();
 
-        Category freelanceCategory =
-                new Category(3, "Freelance", TransactionType.INCOME);
+        Category freelanceCategory = new Category(
+                3, "Freelance", TransactionType.INCOME
+        );
 
-        Category transportCategory =
-                new Category(4, "Transportation", TransactionType.EXPENSE);
+        Category transportCategory = new Category(
+                4, "Transportation", TransactionType.EXPENSE
+        );
 
         categoryRepository.add(freelanceCategory);
         categoryRepository.add(transportCategory);
 
         // Additional completed income
         transactionRepository.add(
-                new Income(7, 500, "Extra Salary",
-                        LocalDate.of(2026, 12, 15), incomeCategory)
+                new Income(
+                        7, new BigDecimal("500"), "Extra Salary",
+                        LocalDate.of(2026, 12, 15),
+                        incomeCategory
+                )
         );
 
         transactionRepository.add(
-                new Income(8, 300, "Freelance Project",
-                        LocalDate.of(2026, 12, 16), freelanceCategory)
+                new Income(
+                        8, new BigDecimal("300"), "Freelance Project",
+                        LocalDate.of(2026, 12, 16),
+                        freelanceCategory
+                )
         );
 
         // Additional completed expenses
         transactionRepository.add(
-                new Expense(9, 100, "Groceries",
-                        LocalDate.of(2026, 12, 17), expenseCategory)
+                new Expense(
+                        9, new BigDecimal("100"), "Groceries",
+                        LocalDate.of(2026, 12, 17),
+                        expenseCategory
+                )
         );
 
         transactionRepository.add(
-                new Expense(10, 100, "Bus Ticket",
-                        LocalDate.of(2026, 12, 19), transportCategory)
+                new Expense(
+                        10, new BigDecimal("100"), "Bus Ticket",
+                        LocalDate.of(2026, 12, 19),
+                        transportCategory
+                )
         );
+    }
+
+    @Test
+    void testHighestExpense() {
+
+        addExpandedTestTransactions();
+
+        Transaction highest =
+                transactionService.getHighestExpense().orElseThrow();
+
+        assertMoney("300.00", highest.getAmount());
+        assertEquals("Food", highest.getCategory().getName());
+    }
+
+    @Test
+    void testLowestExpense() {
+
+        addExpandedTestTransactions();
+
+        Transaction lowest =
+                transactionService.getLowestExpense().orElseThrow();
+
+        assertMoney("100.00", lowest.getAmount());
+        assertEquals("Food", lowest.getCategory().getName());
+    }
+
+    @Test
+    void testHighestIncome() {
+
+        addExpandedTestTransactions();
+
+        Transaction highest =
+                transactionService.getHighestIncome().orElseThrow();
+
+        assertMoney("1000.00", highest.getAmount());
+        assertEquals("Salary", highest.getCategory().getName());
+    }
+
+    @Test
+    void testLowestIncome() {
+
+        addExpandedTestTransactions();
+
+        Transaction lowest =
+                transactionService.getLowestIncome().orElseThrow();
+
+        assertMoney("300.00", lowest.getAmount());
+        assertEquals("Freelance", lowest.getCategory().getName());
+    }
+
+    @Test
+    void testExpenseByCategory() {
+
+        addExpandedTestTransactions();
+
+        Map<String, BigDecimal> expenses =
+                transactionService.getExpenseByCategory();
+
+        assertMoney("400.00", expenses.get("Food"));
+        assertMoney("100.00", expenses.get("Transportation"));
+
+        assertEquals(2, expenses.size());
+    }
+
+    @Test
+    void testIncomeByCategory() {
+
+        addExpandedTestTransactions();
+
+        Map<String, BigDecimal> incomes =
+                transactionService.getIncomeByCategory();
+
+        assertMoney("1500.00", incomes.get("Salary"));
+        assertMoney("300.00", incomes.get("Freelance"));
+
+        assertEquals(2, incomes.size());
+    }
+
+    @Test
+    void testAverageExpenseByCategory() {
+
+        addExpandedTestTransactions();
+
+        Map<String, BigDecimal> averages =
+                transactionService.getAverageExpenseByCategory();
+
+        assertMoney("200.00", averages.get("Food"));
+        assertMoney("100.00", averages.get("Transportation"));
+
+        assertEquals(2, averages.size());
+    }
+
+    @Test
+    void testAverageIncomeByCategory() {
+
+        addExpandedTestTransactions();
+
+        Map<String, BigDecimal> averages =
+                transactionService.getAverageIncomeByCategory();
+
+        assertMoney("750.00", averages.get("Salary"));
+        assertMoney("300.00", averages.get("Freelance"));
+
+        assertEquals(2, averages.size());
     }
 
     @Test
     void testTopSpendingCategory() {
+
         addExpandedTestTransactions();
 
-        Map.Entry<String, Double> result =
+        Map.Entry<String, BigDecimal> result =
                 transactionService.getTopSpendingCategory().orElseThrow();
 
         assertEquals("Food", result.getKey());
-        assertEquals(400.0, result.getValue(), 0.001);
+        assertMoney("400.00", result.getValue());
     }
 
     @Test
     void testLowestSpendingCategory() {
+
         addExpandedTestTransactions();
 
-        Map.Entry<String, Double> result =
+        Map.Entry<String, BigDecimal> result =
                 transactionService.getLowestSpendingCategory().orElseThrow();
 
         assertEquals("Transportation", result.getKey());
-        assertEquals(100.0, result.getValue(), 0.001);
+        assertMoney("100.00", result.getValue());
     }
 
     @Test
     void testTopIncomeCategory() {
+
         addExpandedTestTransactions();
 
-        Map.Entry<String, Double> result =
+        Map.Entry<String, BigDecimal> result =
                 transactionService.getTopIncomeCategory().orElseThrow();
 
         assertEquals("Salary", result.getKey());
-        assertEquals(1500.0, result.getValue(), 0.001);
+        assertMoney("1500.00", result.getValue());
     }
 
     @Test
     void testLowestIncomeCategory() {
+
         addExpandedTestTransactions();
 
-        Map.Entry<String, Double> result =
+        Map.Entry<String, BigDecimal> result =
                 transactionService.getLowestIncomeCategory().orElseThrow();
 
         assertEquals("Freelance", result.getKey());
-        assertEquals(300.0, result.getValue(), 0.001);
+        assertMoney("300.00", result.getValue());
     }
 
     @Test
     void testMonthlyTopSpendingCategory() {
+
         addExpandedTestTransactions();
 
-        Map.Entry<String, Double> result =
-                transactionService.getMonthlyTopSpendingCategory(12, 2026)
+        Map.Entry<String, BigDecimal> result =
+                transactionService
+                        .getMonthlyTopSpendingCategory(12, 2026)
                         .orElseThrow();
 
         assertEquals("Food", result.getKey());
-        assertEquals(400.0, result.getValue(), 0.001);
+        assertMoney("400.00", result.getValue());
     }
 
     @Test
     void testMonthlyLowestSpendingCategory() {
+
         addExpandedTestTransactions();
 
-        Map.Entry<String, Double> result =
-                transactionService.getMonthlyLowestSpendingCategory(12, 2026)
+        Map.Entry<String, BigDecimal> result =
+                transactionService
+                        .getMonthlyLowestSpendingCategory(12, 2026)
                         .orElseThrow();
 
         assertEquals("Transportation", result.getKey());
-        assertEquals(100.0, result.getValue(), 0.001);
+        assertMoney("100.00", result.getValue());
     }
 
     @Test
     void testMonthlyTopIncomeCategory() {
+
         addExpandedTestTransactions();
 
-        Map.Entry<String, Double> result =
-                transactionService.getMonthlyTopIncomeCategory(12, 2026)
+        Map.Entry<String, BigDecimal> result =
+                transactionService
+                        .getMonthlyTopIncomeCategory(12, 2026)
                         .orElseThrow();
 
         assertEquals("Salary", result.getKey());
-        assertEquals(1500.0, result.getValue(), 0.001);
+        assertMoney("1500.00", result.getValue());
     }
 
     @Test
     void testMonthlyLowestIncomeCategory() {
+
         addExpandedTestTransactions();
 
-        Map.Entry<String, Double> result =
-                transactionService.getMonthlyLowestIncomeCategory(12, 2026)
+        Map.Entry<String, BigDecimal> result =
+                transactionService
+                        .getMonthlyLowestIncomeCategory(12, 2026)
                         .orElseThrow();
 
         assertEquals("Freelance", result.getKey());
-        assertEquals(300.0, result.getValue(), 0.001);
+        assertMoney("300.00", result.getValue());
     }
 
     @Test
     void testMonthlyExpenseByCategory() {
+
         addExpandedTestTransactions();
 
-        Map<String, Double> result =
+        Map<String, BigDecimal> result =
                 transactionService.getMonthlyExpenseByCategory(12, 2026);
 
-        assertEquals(400.0, result.get("Food"), 0.001);
-        assertEquals(100.0, result.get("Transportation"), 0.001);
+        assertMoney("400.00", result.get("Food"));
+        assertMoney("100.00", result.get("Transportation"));
+
         assertEquals(2, result.size());
     }
 
     @Test
     void testMonthlyIncomeByCategory() {
+
         addExpandedTestTransactions();
 
-        Map<String, Double> result =
+        Map<String, BigDecimal> result =
                 transactionService.getMonthlyIncomeByCategory(12, 2026);
 
-        assertEquals(1500.0, result.get("Salary"), 0.001);
-        assertEquals(300.0, result.get("Freelance"), 0.001);
+        assertMoney("1500.00", result.get("Salary"));
+        assertMoney("300.00", result.get("Freelance"));
+
         assertEquals(2, result.size());
     }
 
     @Test
     void testMonthlyAverageExpenseByCategory() {
+
         addExpandedTestTransactions();
 
-        Map<String, Double> result =
+        Map<String, BigDecimal> result =
                 transactionService.getMonthlyAverageExpenseByCategory(12, 2026);
 
-        assertEquals(200.0, result.get("Food"), 0.001);
-        assertEquals(100.0, result.get("Transportation"), 0.001);
+        assertMoney("200.00", result.get("Food"));
+        assertMoney("100.00", result.get("Transportation"));
+
         assertEquals(2, result.size());
     }
 
     @Test
     void testMonthlyAverageIncomeByCategory() {
+
         addExpandedTestTransactions();
 
-        Map<String, Double> result =
+        Map<String, BigDecimal> result =
                 transactionService.getMonthlyAverageIncomeByCategory(12, 2026);
 
-        assertEquals(750.0, result.get("Salary"), 0.001);
-        assertEquals(300.0, result.get("Freelance"), 0.001);
+        assertMoney("750.00", result.get("Salary"));
+        assertMoney("300.00", result.get("Freelance"));
+
         assertEquals(2, result.size());
     }
 
     @Test
     void testMonthlyExpenseCountByCategory() {
+
         addExpandedTestTransactions();
 
         Map<String, Long> result =
@@ -482,11 +542,13 @@ class TransactionServiceFinancialReportTest {
 
         assertEquals(2L, result.get("Food"));
         assertEquals(1L, result.get("Transportation"));
+
         assertEquals(2, result.size());
     }
 
     @Test
     void testMonthlyIncomeCountByCategory() {
+
         addExpandedTestTransactions();
 
         Map<String, Long> result =
@@ -494,11 +556,13 @@ class TransactionServiceFinancialReportTest {
 
         assertEquals(2L, result.get("Salary"));
         assertEquals(1L, result.get("Freelance"));
+
         assertEquals(2, result.size());
     }
 
     @Test
     void testTransactionCountByStatus() {
+
         addExpandedTestTransactions();
 
         Map<TransactionStatus, Long> result =
@@ -507,23 +571,28 @@ class TransactionServiceFinancialReportTest {
         assertEquals(6L, result.get(TransactionStatus.COMPLETED));
         assertEquals(2L, result.get(TransactionStatus.PENDING));
         assertEquals(2L, result.get(TransactionStatus.CANCELLED));
+
         assertEquals(3, result.size());
     }
 
     @Test
     void testTransactionAmountByStatus() {
+
         addExpandedTestTransactions();
 
-        Map<TransactionStatus, Double> result =
+        Map<TransactionStatus, BigDecimal> result =
                 transactionService.getTransactionAmountByStatus();
 
-        assertEquals(2300.0, result.get(TransactionStatus.COMPLETED), 0.001);
-        assertEquals(600.0, result.get(TransactionStatus.PENDING), 0.001);
-        assertEquals(250.0, result.get(TransactionStatus.CANCELLED), 0.001);
+        assertMoney("2300.00", result.get(TransactionStatus.COMPLETED));
+        assertMoney("600.00", result.get(TransactionStatus.PENDING));
+        assertMoney("250.00", result.get(TransactionStatus.CANCELLED));
+
         assertEquals(3, result.size());
     }
+
     @Test
     void testMonthlyTransactionCountByStatus() {
+
         addExpandedTestTransactions();
 
         Map<TransactionStatus, Long> result =
@@ -532,20 +601,22 @@ class TransactionServiceFinancialReportTest {
         assertEquals(6L, result.get(TransactionStatus.COMPLETED));
         assertEquals(2L, result.get(TransactionStatus.PENDING));
         assertEquals(2L, result.get(TransactionStatus.CANCELLED));
+
         assertEquals(3, result.size());
     }
 
     @Test
     void testMonthlyTransactionAmountByStatus() {
+
         addExpandedTestTransactions();
 
-        Map<TransactionStatus, Double> result =
+        Map<TransactionStatus, BigDecimal> result =
                 transactionService.getMonthlyTransactionAmountByStatus(12, 2026);
 
-        assertEquals(2300.0, result.get(TransactionStatus.COMPLETED), 0.001);
-        assertEquals(600.0, result.get(TransactionStatus.PENDING), 0.001);
-        assertEquals(250.0, result.get(TransactionStatus.CANCELLED), 0.001);
+        assertMoney("2300.00", result.get(TransactionStatus.COMPLETED));
+        assertMoney("600.00", result.get(TransactionStatus.PENDING));
+        assertMoney("250.00", result.get(TransactionStatus.CANCELLED));
+
         assertEquals(3, result.size());
     }
-
 }

@@ -1,13 +1,12 @@
-
 package com.expensetracker.service;
 
 import com.expensetracker.model.*;
 import com.expensetracker.FakeCategoryRepository;
 import com.expensetracker.FakeTransactionRepository;
-import com.expensetracker.TransactionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,7 +46,7 @@ class TransactionServiceValidationTest {
     private Income createValidIncome() {
         return new Income(
                 1,
-                1000,
+                new BigDecimal("1000.00"),
                 "Monthly Salary",
                 LocalDate.of(2026, 12, 1),
                 incomeCategory
@@ -57,7 +56,7 @@ class TransactionServiceValidationTest {
     private Expense createValidExpense() {
         return new Expense(
                 2,
-                100,
+                new BigDecimal("100.00"),
                 "Lunch",
                 LocalDate.of(2026, 12, 2),
                 expenseCategory
@@ -78,23 +77,25 @@ class TransactionServiceValidationTest {
 
     @Test
     void testAddTransactionWithZeroAmount() {
-        Income income = createValidIncome();
-        income.setAmount(0);
-
         assertThrows(
                 IllegalArgumentException.class,
-                () -> transactionService.addTransaction(income)
+                () -> {
+                    Income income = createValidIncome();
+                    income.setAmount(BigDecimal.ZERO);
+                    transactionService.addTransaction(income);
+                }
         );
     }
 
     @Test
     void testAddTransactionWithNegativeAmount() {
-        Income income = createValidIncome();
-        income.setAmount(-100);
-
         assertThrows(
                 IllegalArgumentException.class,
-                () -> transactionService.addTransaction(income)
+                () -> {
+                    Income income = createValidIncome();
+                    income.setAmount(new BigDecimal("-100.00"));
+                    transactionService.addTransaction(income);
+                }
         );
     }
 
@@ -150,7 +151,7 @@ class TransactionServiceValidationTest {
 
         Income income = new Income(
                 3,
-                500,
+                new BigDecimal("500.00"),
                 "Extra Income",
                 LocalDate.of(2026, 12, 3),
                 unknownCategory
@@ -167,7 +168,7 @@ class TransactionServiceValidationTest {
         // Income cannot use an EXPENSE category.
         Income income = new Income(
                 4,
-                500,
+                new BigDecimal("500.00"),
                 "Wrong Category",
                 LocalDate.of(2026, 12, 4),
                 expenseCategory
@@ -191,7 +192,7 @@ class TransactionServiceValidationTest {
 
         Income duplicateIncome = new Income(
                 1,
-                500,
+                new BigDecimal("500.00"),
                 "Another Income",
                 LocalDate.of(2026, 12, 5),
                 incomeCategory

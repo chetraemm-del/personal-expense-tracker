@@ -2,8 +2,9 @@ package com.expensetracker.app;
 
 import com.expensetracker.model.*;
 import com.expensetracker.repository.*;
-import com.expensetracker.TransactionService;
+import com.expensetracker.service.TransactionService;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -12,6 +13,7 @@ public class ServiceTest {
 
     public static void main(String[] args) {
         CategoryRepository categoryRepository = new CsvCategoryRepository();
+
         TransactionRepository repository =
                 new CsvTransactionRepository(categoryRepository);
 
@@ -29,7 +31,7 @@ public class ServiceTest {
 
         Transaction expense = new Expense(
                 101,
-                30.00,
+                new BigDecimal("30.00"),
                 "Test Lunch",
                 LocalDate.now(),
                 food
@@ -47,6 +49,7 @@ public class ServiceTest {
 
         try {
             service.addTransaction(expense);
+            System.out.println("Failed: Duplicate ID was accepted!");
         } catch (IllegalArgumentException e) {
             System.out.println("Expected Error: " + e.getMessage());
         }
@@ -54,16 +57,19 @@ public class ServiceTest {
         // Test 3: Add Negative Amount
         System.out.println("\n--- Test 3: Add Negative Amount ---");
 
-        Transaction invalidExpense = new Expense(
-                102,
-                -50,
-                "Invalid Expense",
-                LocalDate.now(),
-                food
-        );
-
         try {
+            Transaction invalidExpense = new Expense(
+                    102,
+                    new BigDecimal("-50.00"),
+                    "Invalid Expense",
+                    LocalDate.now(),
+                    food
+            );
+
             service.addTransaction(invalidExpense);
+
+            System.out.println("Failed: Negative amount was accepted!");
+
         } catch (IllegalArgumentException e) {
             System.out.println("Expected Error: " + e.getMessage());
         }
@@ -73,7 +79,7 @@ public class ServiceTest {
 
         Transaction emptyDescription = new Expense(
                 103,
-                20,
+                new BigDecimal("20.00"),
                 "   ",
                 LocalDate.now(),
                 food
@@ -81,6 +87,7 @@ public class ServiceTest {
 
         try {
             service.addTransaction(emptyDescription);
+            System.out.println("Failed: Empty description was accepted!");
         } catch (IllegalArgumentException e) {
             System.out.println("Expected Error: " + e.getMessage());
         }
@@ -88,7 +95,7 @@ public class ServiceTest {
         // Test 5: Update Existing Transaction
         System.out.println("\n--- Test 5: Update Existing Transaction ---");
 
-        expense.setAmount(45.00);
+        expense.setAmount(new BigDecimal("45.00"));
         expense.setDescription("Updated Lunch");
 
         try {
@@ -103,7 +110,7 @@ public class ServiceTest {
 
         Transaction notFound = new Expense(
                 999,
-                50,
+                new BigDecimal("50.00"),
                 "Not Found",
                 LocalDate.now(),
                 food
@@ -111,6 +118,7 @@ public class ServiceTest {
 
         try {
             service.updateTransaction(notFound);
+            System.out.println("Failed: Non-existing transaction was updated!");
         } catch (IllegalArgumentException e) {
             System.out.println("Expected Error: " + e.getMessage());
         }
@@ -147,6 +155,7 @@ public class ServiceTest {
 
         try {
             service.deleteTransaction(999);
+            System.out.println("Failed: Non-existing transaction was deleted!");
         } catch (IllegalArgumentException e) {
             System.out.println("Expected Error: " + e.getMessage());
         }

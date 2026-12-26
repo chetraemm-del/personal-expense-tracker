@@ -1,24 +1,34 @@
 
 package com.expensetracker.model;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 public class Budget {
 
     private int budgetId;
     private Category category;
-    private double amountLimit;
-    private double spentAmount;
+    private BigDecimal amountLimit;
+    private BigDecimal spentAmount;
     private int month;
     private int year;
 
     public Budget(int budgetId, Category category,
-                  double amountLimit, int month, int year) {
-
+                  BigDecimal amountLimit, int month, int year) {
+        validateAmount(amountLimit, "Amount limit");
         this.budgetId = budgetId;
         this.category = category;
         this.amountLimit = amountLimit;
         this.month = month;
         this.year = year;
-        this.spentAmount = 0.0;
+        this.spentAmount = BigDecimal.ZERO;
+    }
+    private void validateAmount(BigDecimal amount, String fieldName) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot be null or negative."
+            );
+        }
     }
 
     // Getters
@@ -30,11 +40,11 @@ public class Budget {
         return category;
     }
 
-    public double getAmountLimit() {
+    public BigDecimal getAmountLimit() {
         return amountLimit;
     }
 
-    public double getSpentAmount() {
+    public BigDecimal getSpentAmount() {
         return spentAmount;
     }
 
@@ -47,34 +57,36 @@ public class Budget {
     }
 
     // Setters
-    public void setAmountLimit(double amountLimit) {
+    public void setAmountLimit(BigDecimal amountLimit) {
+        validateAmount(amountLimit, "Amount limit");
         this.amountLimit = amountLimit;
     }
 
-    public void setSpentAmount(double spentAmount) {
+    public void setSpentAmount(BigDecimal spentAmount) {
+        validateAmount(spentAmount, "Spent amount");
         this.spentAmount = spentAmount;
     }
 
     // គណនាថវិកាដែលនៅសល់
-    public double getRemainingBudget() {
-        return amountLimit - spentAmount;
+    public BigDecimal getRemainingBudget() {
+        return amountLimit.subtract(spentAmount);
     }
 
     // ពិនិត្យថាចំណាយលើស Budget ឬអត់
     public boolean isExceeded() {
-        return spentAmount > amountLimit;
+        return spentAmount.compareTo(amountLimit) > 0;
     }
 
 
     @Override
     public String toString() {
         return String.format(
-                "Budget ID: %d | Category: %s | Limit: $%.2f | Spent: $%.2f | Remaining: $%.2f",
+                "Budget ID: %d | Category: %s | Limit: $%s | Spent: $%s | Remaining: $%s",
                 budgetId,
                 category.getName(),
-                amountLimit,
-                spentAmount,
-                getRemainingBudget()
+                amountLimit.setScale(2, RoundingMode.HALF_UP).toPlainString(),
+                spentAmount.setScale(2, RoundingMode.HALF_UP).toPlainString(),
+                getRemainingBudget().setScale(2, RoundingMode.HALF_UP).toPlainString()
         );
     }
 }

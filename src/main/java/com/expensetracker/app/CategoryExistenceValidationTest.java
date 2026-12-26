@@ -1,10 +1,10 @@
-
 package com.expensetracker.app;
 
 import com.expensetracker.model.*;
 import com.expensetracker.repository.*;
-import com.expensetracker.TransactionService;
+import com.expensetracker.service.TransactionService;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class CategoryExistenceValidationTest {
@@ -31,8 +31,11 @@ public class CategoryExistenceValidationTest {
         );
 
         Transaction validExpense = new Expense(
-                401, 50, "Lunch",
-                LocalDate.of(2026, 12, 22), food
+                401,
+                new BigDecimal("50.00"),
+                "Lunch",
+                LocalDate.of(2026, 12, 22),
+                food
         );
 
         try {
@@ -50,8 +53,11 @@ public class CategoryExistenceValidationTest {
         );
 
         Transaction fakeExpense = new Expense(
-                402, 50, "Fake Expense",
-                LocalDate.of(2026, 12, 22), fakeCategory
+                402,
+                new BigDecimal("50.00"),
+                "Fake Expense",
+                LocalDate.of(2026, 12, 22),
+                fakeCategory
         );
 
         try {
@@ -69,8 +75,11 @@ public class CategoryExistenceValidationTest {
         );
 
         Transaction wrongIncome = new Income(
-                403, 50, "Wrong Category Type",
-                LocalDate.of(2026, 12, 22), foodCategory
+                403,
+                new BigDecimal("50.00"),
+                "Wrong Category Type",
+                LocalDate.of(2026, 12, 22),
+                foodCategory
         );
 
         try {

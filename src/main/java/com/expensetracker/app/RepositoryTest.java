@@ -3,6 +3,7 @@ package com.expensetracker.app;
 import com.expensetracker.model.*;
 import com.expensetracker.repository.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -11,6 +12,7 @@ public class RepositoryTest {
 
     public static void main(String[] args) {
         CategoryRepository categoryRepository = new CsvCategoryRepository();
+
         TransactionRepository repository =
                 new CsvTransactionRepository(categoryRepository);
 
@@ -27,7 +29,7 @@ public class RepositoryTest {
 
         Transaction expense = new Expense(
                 100,
-                15.50,
+                new BigDecimal("15.50"),
                 "Repository Test",
                 LocalDate.now(),
                 category
@@ -43,7 +45,7 @@ public class RepositoryTest {
         result.ifPresent(System.out::println);
 
         // Test 4: Update
-        expense.setAmount(25.00);
+        expense.setAmount(new BigDecimal("25.00"));
         expense.setDescription("Updated Repository Test");
 
         repository.update(expense);
