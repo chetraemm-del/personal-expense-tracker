@@ -8,17 +8,20 @@ public class MainMenu {
     private final TransactionMenu transactionMenu;
     private final CategoryMenu categoryMenu;
     private final BudgetMenu budgetMenu;
+    private final ReportMenu reportMenu;
     private final Scanner scanner;
 
     public MainMenu(
             TransactionMenu transactionMenu,
             CategoryMenu categoryMenu,
             BudgetMenu budgetMenu,
+            ReportMenu reportMenu,
             Scanner scanner
     ) {
         this.transactionMenu = transactionMenu;
         this.categoryMenu = categoryMenu;
         this.budgetMenu = budgetMenu;
+        this.reportMenu = reportMenu;
         this.scanner = scanner;
     }
 
@@ -41,7 +44,7 @@ public class MainMenu {
                 case "1" -> transactionMenu.show();
                 case "2" -> categoryMenu.show();
                 case "3" -> budgetMenu.show();
-                case "4" -> System.out.println("Report Menu coming next.");
+                case "4" -> reportMenu.show();
                 case "0" -> {
                     System.out.println("Thank you for using the application!");
                     return;

@@ -13,7 +13,10 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
 
-        // Repositories
+        // =====================================
+        // 1. Repositories
+        // =====================================
+
         CategoryRepository categoryRepository =
                 new CsvCategoryRepository();
 
@@ -23,7 +26,10 @@ public class Main {
         BudgetRepository budgetRepository =
                 new CsvBudgetRepository(categoryRepository);
 
-        // Services
+        // =====================================
+        // 2. Services
+        // =====================================
+
         CategoryService categoryService =
                 new CategoryService(categoryRepository);
 
@@ -40,7 +46,10 @@ public class Main {
                         budgetRepository
                 );
 
-        // Menus
+        // =====================================
+        // 3. Menus
+        // =====================================
+
         TransactionMenu transactionMenu =
                 new TransactionMenu(
                         transactionService,
@@ -61,11 +70,22 @@ public class Main {
                         scanner
                 );
 
+        ReportMenu reportMenu =
+                new ReportMenu(
+                        transactionService,
+                        scanner
+                );
+
+        // =====================================
+        // 4. Main Menu
+        // =====================================
+
         MainMenu mainMenu =
                 new MainMenu(
                         transactionMenu,
                         categoryMenu,
                         budgetMenu,
+                        reportMenu,
                         scanner
                 );
 
