@@ -1,48 +1,41 @@
+
 package com.expensetracker.app;
 
-import com.expensetracker.model.*;
+import com.expensetracker.menu.MainMenu;
+import com.expensetracker.menu.TransactionMenu;
 import com.expensetracker.repository.*;
-import com.expensetracker.service.BudgetService;
 import com.expensetracker.service.TransactionService;
 
-import java.util.List;
+import java.util.Scanner;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        // Repositories
+        Scanner scanner = new Scanner(System.in);
+
         CategoryRepository categoryRepository =
                 new CsvCategoryRepository();
 
         TransactionRepository transactionRepository =
                 new CsvTransactionRepository(categoryRepository);
 
-        BudgetRepository budgetRepository =
-                new CsvBudgetRepository(categoryRepository);
-
-        // Services
         TransactionService transactionService =
                 new TransactionService(
                         transactionRepository,
                         categoryRepository
                 );
 
-        BudgetService budgetService =
-                new BudgetService(
-                        transactionRepository,
+        TransactionMenu transactionMenu =
+                new TransactionMenu(
+                        transactionService,
                         categoryRepository,
-                        budgetRepository
+                        scanner
                 );
 
-        // Display transactions (temporary testing)
-        List<Transaction> transactions =
-                transactionService.getAllTransactions();
+        MainMenu mainMenu =
+                new MainMenu(transactionMenu, scanner);
 
-        for (Transaction transaction : transactions) {
-            System.out.println(transaction);
-        }
-
-        // Budget service is now initialized and ready for Budget Menu
+        mainMenu.show();
     }
 }
