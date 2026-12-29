@@ -1,17 +1,16 @@
+
 package com.expensetracker.repository;
 
 import com.expensetracker.model.Category;
 import com.expensetracker.model.TransactionType;
+import com.expensetracker.util.CsvUtils;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 public class CsvCategoryRepository implements CategoryRepository {
@@ -24,247 +23,177 @@ public class CsvCategoryRepository implements CategoryRepository {
         this(Path.of("data/categories.csv"));
     }
 
-    // Constructor for testing
     public CsvCategoryRepository(Path path) {
-        this.path = Objects.requireNonNull(
-                path,
-                "File path cannot be null."
-        );
+        this.path = path;
     }
-
-    // ==========================================
-    // Helper Methods
-    // ==========================================
-
-    private void createParentDirectory() throws IOException {
-        Path parent = path.getParent();
-
-        if (parent != null) {
-            Files.createDirectories(parent);
-        }
-    }
-
-    private void writeHeader(BufferedWriter writer) throws IOException {
-        writer.write(HEADER);
-        writer.newLine();
-    }
-
-    private void writeCategory(
-            BufferedWriter writer,
-            Category category
-    ) throws IOException {
-
-        writer.write(
-                category.getCategoryId() + "," +
-                        category.getName() + "," +
-                        category.getType()
-        );
-
-        writer.newLine();
-    }
-
-    private int findIndexById(List<Category> categories, int id) {
-        for (int i = 0; i < categories.size(); i++) {
-            if (categories.get(i).getCategoryId() == id) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    // ==========================================
-    // Add Category
-    // ==========================================
 
     @Override
     public void add(Category category) {
-
-        Objects.requireNonNull(
-                category,
-                "Category cannot be null."
-        );
-
         if (findById(category.getCategoryId()).isPresent()) {
             throw new IllegalArgumentException(
-                    "Category ID already exists: " +
-                            category.getCategoryId()
+                    "Category ID already exists: " + category.getCategoryId()
             );
         }
 
-        try {
-            createParentDirectory();
+        createParentDirectory();
 
-            boolean fileExists = Files.exists(path);
-            boolean isEmpty = !fileExists || Files.size(path) == 0;
-
-            try (BufferedWriter writer = Files.newBufferedWriter(
-                    path,
-                    StandardOpenOption.CREATE,
-                    StandardOpenOption.APPEND
-            )) {
-
-                if (isEmpty) {
-                    writeHeader(writer);
-                }
-
-                writeCategory(writer, category);
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                path,
+                java.nio.file.StandardOpenOption.CREATE,
+                java.nio.file.StandardOpenOption.APPEND
+        )) {
+            if (!Files.exists(path) || Files.size(path) == 0) {
+                writer.write(HEADER);
+                writer.newLine();
             }
 
+            CsvUtils.writeRecord(writer, List.of(
+                    String.valueOf(category.getCategoryId()),
+                    category.getName(),
+                    category.getType().name()
+            ));
+
         } catch (IOException e) {
-            throw new IllegalStateException(
-                    "Failed to add category.",
-                    e
-            );
+            throw new IllegalStateException("Failed to save category.", e);
         }
     }
-
-    // ==========================================
-    // Update Category
-    // ==========================================
 
     @Override
     public void update(Category category) {
-
-        Objects.requireNonNull(
-                category,
-                "Category cannot be null."
-        );
-
         List<Category> categories = findAll();
 
-        int index = findIndexById(
-                categories,
-                category.getCategoryId()
-        );
+        boolean updated = false;
 
-        if (index == -1) {
+        for (int i = 0; i < categories.size(); i++) {
+            if (categories.get(i).getCategoryId() == category.getCategoryId()) {
+                categories.set(i, category);
+                updated = true;
+                break;
+            }
+        }
+
+        if (!updated) {
             throw new IllegalArgumentException(
-                    "Category not found with ID: " +
-                            category.getCategoryId()
+                    "Category not found: " + category.getCategoryId()
             );
         }
 
-        categories.set(index, category);
-
         saveAll(categories);
     }
-
-    // ==========================================
-    // Delete Category
-    // ==========================================
 
     @Override
     public void deleteById(int id) {
-
         List<Category> categories = findAll();
 
-        categories.removeIf(category ->
-                category.getCategoryId() == id
+        boolean removed = categories.removeIf(
+                category -> category.getCategoryId() == id
         );
+
+        if (!removed) {
+            throw new IllegalArgumentException("Category not found: " + id);
+        }
 
         saveAll(categories);
     }
 
-    // ==========================================
-    // Find Category By ID
-    // ==========================================
-
     @Override
     public Optional<Category> findById(int id) {
-
         return findAll().stream()
-                .filter(category ->
-                        category.getCategoryId() == id
-                )
+                .filter(category -> category.getCategoryId() == id)
                 .findFirst();
     }
 
-    // ==========================================
-    // Find All Categories
-    // ==========================================
-
     @Override
     public List<Category> findAll() {
+        List<List<String>> records = readRecords();
+
+        if (records.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        validateHeader(records.get(0));
 
         List<Category> categories = new ArrayList<>();
 
-        if (!Files.exists(path)) {
-            return categories;
-        }
+        for (int i = 1; i < records.size(); i++) {
+            List<String> row = records.get(i);
+            int recordNumber = i + 1;
 
-        try (BufferedReader reader = Files.newBufferedReader(path)) {
-
-            reader.readLine(); // Skip header
-
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-
-                if (line.isBlank()) {
-                    continue;
+            try {
+                if (row.size() != 3) {
+                    throw new IllegalArgumentException("Expected 3 columns.");
                 }
 
-                String[] data = line.split(",", -1);
+                int id = Integer.parseInt(row.get(0));
+                String name = row.get(1);
+                TransactionType type = TransactionType.valueOf(row.get(2));
 
-                if (data.length != 3) {
-                    throw new IllegalArgumentException(
-                            "Invalid category CSV row: " + line
-                    );
-                }
+                categories.add(new Category(id, name, type));
 
-                int id = Integer.parseInt(data[0]);
-
-                String name = data[1];
-
-                TransactionType type =
-                        TransactionType.valueOf(data[2]);
-
-                Category category = new Category(
-                        id,
-                        name,
-                        type
+            } catch (RuntimeException e) {
+                throw new IllegalStateException(
+                        "Invalid category data in " + path
+                                + " at record " + recordNumber + ": " + row,
+                        e
                 );
-
-                categories.add(category);
             }
-
-        } catch (IOException e) {
-            throw new IllegalStateException(
-                    "Failed to read categories.",
-                    e
-            );
         }
 
         return categories;
     }
 
-    // ==========================================
-    // Save All Categories
-    // ==========================================
+    private List<List<String>> readRecords() {
+        try {
+            return CsvUtils.readAll(path);
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Failed to read categories from " + path, e
+            );
+        }
+    }
+
+    private void validateHeader(List<String> header) {
+        if (!header.equals(List.of("id", "name", "type"))) {
+            throw new IllegalStateException(
+                    "Invalid category CSV header in " + path
+            );
+        }
+    }
 
     private void saveAll(List<Category> categories) {
+        createParentDirectory();
 
-        try {
-            createParentDirectory();
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                path,
+                java.nio.file.StandardOpenOption.CREATE,
+                java.nio.file.StandardOpenOption.TRUNCATE_EXISTING
+        )) {
+            writer.write(HEADER);
+            writer.newLine();
 
-            try (BufferedWriter writer = Files.newBufferedWriter(
-                    path,
-                    StandardOpenOption.CREATE,
-                    StandardOpenOption.TRUNCATE_EXISTING
-            )) {
-
-                writeHeader(writer);
-
-                for (Category category : categories) {
-                    writeCategory(writer, category);
-                }
+            for (Category category : categories) {
+                CsvUtils.writeRecord(writer, List.of(
+                        String.valueOf(category.getCategoryId()),
+                        category.getName(),
+                        category.getType().name()
+                ));
             }
 
         } catch (IOException e) {
+            throw new IllegalStateException("Failed to save categories.", e);
+        }
+    }
+
+    private void createParentDirectory() {
+        try {
+            Path parent = path.getParent();
+
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+        } catch (IOException e) {
             throw new IllegalStateException(
-                    "Failed to save categories.",
-                    e
+                    "Failed to create category directory.", e
             );
         }
     }
