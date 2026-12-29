@@ -6,13 +6,19 @@ import java.util.Scanner;
 public class MainMenu {
 
     private final TransactionMenu transactionMenu;
+    private final CategoryMenu categoryMenu;
+    private final BudgetMenu budgetMenu;
     private final Scanner scanner;
 
     public MainMenu(
             TransactionMenu transactionMenu,
+            CategoryMenu categoryMenu,
+            BudgetMenu budgetMenu,
             Scanner scanner
     ) {
         this.transactionMenu = transactionMenu;
+        this.categoryMenu = categoryMenu;
+        this.budgetMenu = budgetMenu;
         this.scanner = scanner;
     }
 
@@ -33,8 +39,8 @@ public class MainMenu {
 
             switch (choice) {
                 case "1" -> transactionMenu.show();
-                case "2" -> System.out.println("Category Menu coming next.");
-                case "3" -> System.out.println("Budget Menu coming next.");
+                case "2" -> categoryMenu.show();
+                case "3" -> budgetMenu.show();
                 case "4" -> System.out.println("Report Menu coming next.");
                 case "0" -> {
                     System.out.println("Thank you for using the application!");
