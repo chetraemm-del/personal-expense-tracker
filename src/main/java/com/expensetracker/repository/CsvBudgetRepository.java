@@ -3,8 +3,8 @@ package com.expensetracker.repository;
 
 import com.expensetracker.model.Budget;
 import com.expensetracker.model.Category;
+import com.expensetracker.util.CsvUtils;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -13,7 +13,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 public class CsvBudgetRepository implements BudgetRepository {
@@ -28,273 +27,208 @@ public class CsvBudgetRepository implements BudgetRepository {
         this(Path.of("data/budgets.csv"), categoryRepository);
     }
 
-    // Constructor for testing
     public CsvBudgetRepository(
             Path path,
             CategoryRepository categoryRepository
     ) {
-        this.path = Objects.requireNonNull(
-                path,
-                "File path cannot be null."
-        );
-
-        this.categoryRepository = Objects.requireNonNull(
-                categoryRepository,
-                "CategoryRepository cannot be null."
-        );
+        this.path = path;
+        this.categoryRepository = categoryRepository;
     }
-
-    // ==========================================
-    // Helper Methods
-    // ==========================================
-
-    private void createParentDirectory() throws IOException {
-        Path parent = path.getParent();
-
-        if (parent != null) {
-            Files.createDirectories(parent);
-        }
-    }
-
-    private void writeHeader(BufferedWriter writer) throws IOException {
-        writer.write(HEADER);
-        writer.newLine();
-    }
-
-    private void writeBudget(
-            BufferedWriter writer,
-            Budget budget
-    ) throws IOException {
-
-        writer.write(
-                budget.getBudgetId() + "," +
-                        budget.getCategory().getCategoryId() + "," +
-                        budget.getAmountLimit().toPlainString() + "," +
-                        budget.getSpentAmount().toPlainString() + "," +
-                        budget.getMonth() + "," +
-                        budget.getYear()
-        );
-
-        writer.newLine();
-    }
-
-    private int findIndexById(List<Budget> budgets, int id) {
-        for (int i = 0; i < budgets.size(); i++) {
-            if (budgets.get(i).getBudgetId() == id) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    // ==========================================
-    // Add Budget
-    // ==========================================
 
     @Override
     public void add(Budget budget) {
-
-        Objects.requireNonNull(
-                budget,
-                "Budget cannot be null."
-        );
-
         if (findById(budget.getBudgetId()).isPresent()) {
             throw new IllegalArgumentException(
                     "Budget ID already exists: " + budget.getBudgetId()
             );
         }
 
-        try {
-            createParentDirectory();
+        createParentDirectory();
 
-            boolean fileExists = Files.exists(path);
-            boolean isEmpty = !fileExists || Files.size(path) == 0;
-
-            try (BufferedWriter writer = Files.newBufferedWriter(
-                    path,
-                    StandardOpenOption.CREATE,
-                    StandardOpenOption.APPEND
-            )) {
-
-                if (isEmpty) {
-                    writeHeader(writer);
-                }
-
-                writeBudget(writer, budget);
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                path,
+                StandardOpenOption.CREATE,
+                StandardOpenOption.APPEND
+        )) {
+            if (Files.size(path) == 0) {
+                writer.write(HEADER);
+                writer.newLine();
             }
+
+            CsvUtils.writeRecord(writer, toRow(budget));
 
         } catch (IOException e) {
             throw new IllegalStateException(
-                    "Failed to add budget.",
-                    e
+                    "Failed to save budget.", e
             );
         }
     }
-
-    // ==========================================
-    // Update Budget
-    // ==========================================
 
     @Override
     public void update(Budget budget) {
-
-        Objects.requireNonNull(
-                budget,
-                "Budget cannot be null."
-        );
-
         List<Budget> budgets = findAll();
 
-        int index = findIndexById(
-                budgets,
-                budget.getBudgetId()
-        );
+        boolean updated = false;
 
-        if (index == -1) {
+        for (int i = 0; i < budgets.size(); i++) {
+            if (budgets.get(i).getBudgetId() == budget.getBudgetId()) {
+                budgets.set(i, budget);
+                updated = true;
+                break;
+            }
+        }
+
+        if (!updated) {
             throw new IllegalArgumentException(
-                    "Budget not found with ID: " + budget.getBudgetId()
+                    "Budget not found: " + budget.getBudgetId()
             );
         }
 
-        budgets.set(index, budget);
-
         saveAll(budgets);
     }
-
-    // ==========================================
-    // Delete Budget
-    // ==========================================
 
     @Override
     public void deleteById(int id) {
-
         List<Budget> budgets = findAll();
 
-        budgets.removeIf(budget ->
-                budget.getBudgetId() == id
+        boolean removed = budgets.removeIf(
+                budget -> budget.getBudgetId() == id
         );
+
+        if (!removed) {
+            throw new IllegalArgumentException(
+                    "Budget not found: " + id
+            );
+        }
 
         saveAll(budgets);
     }
 
-    // ==========================================
-    // Find Budget By ID
-    // ==========================================
-
     @Override
     public Optional<Budget> findById(int id) {
-
         return findAll().stream()
-                .filter(budget ->
-                        budget.getBudgetId() == id
-                )
+                .filter(budget -> budget.getBudgetId() == id)
                 .findFirst();
     }
 
-    // ==========================================
-    // Find All Budgets
-    // ==========================================
-
     @Override
     public List<Budget> findAll() {
+        List<List<String>> records = readRecords();
+
+        if (records.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        validateHeader(records.get(0));
 
         List<Budget> budgets = new ArrayList<>();
 
-        if (!Files.exists(path)) {
-            return budgets;
-        }
+        for (int i = 1; i < records.size(); i++) {
+            List<String> row = records.get(i);
+            int recordNumber = i + 1;
 
-        try (BufferedReader reader = Files.newBufferedReader(path)) {
-
-            reader.readLine(); // Skip header
-
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-
-                if (line.isBlank()) {
-                    continue;
-                }
-
-                String[] data = line.split(",", -1);
-
-                if (data.length != 6) {
+            try {
+                if (row.size() != 6) {
                     throw new IllegalArgumentException(
-                            "Invalid budget CSV row: " + line
+                            "Expected 6 columns."
                     );
                 }
 
-                int id = Integer.parseInt(data[0]);
+                int id = Integer.parseInt(row.get(0));
+                int categoryId = Integer.parseInt(row.get(1));
+                BigDecimal amountLimit = new BigDecimal(row.get(2));
+                BigDecimal spentAmount = new BigDecimal(row.get(3));
+                int month = Integer.parseInt(row.get(4));
+                int year = Integer.parseInt(row.get(5));
 
-                int categoryId = Integer.parseInt(data[1]);
-
-                BigDecimal amountLimit =
-                        new BigDecimal(data[2]);
-
-                BigDecimal spentAmount =
-                        new BigDecimal(data[3]);
-
-                int month = Integer.parseInt(data[4]);
-
-                int year = Integer.parseInt(data[5]);
-
-                Category category = categoryRepository
-                        .findById(categoryId)
+                Category category = categoryRepository.findById(categoryId)
                         .orElseThrow(() -> new IllegalArgumentException(
-                                "Category not found with ID: " + categoryId
+                                "Category not found: " + categoryId
                         ));
 
                 Budget budget = new Budget(
-                        id,
-                        category,
-                        amountLimit,
-                        month,
-                        year
+                        id, category, amountLimit, month, year
                 );
 
                 budget.setSpentAmount(spentAmount);
-
                 budgets.add(budget);
-            }
 
-        } catch (IOException e) {
-            throw new IllegalStateException(
-                    "Failed to read budgets.",
-                    e
-            );
+            } catch (RuntimeException e) {
+                throw new IllegalStateException(
+                        "Invalid budget data in " + path
+                                + " at record " + recordNumber + ": " + row,
+                        e
+                );
+            }
         }
 
         return budgets;
     }
 
-    // ==========================================
-    // Save All Budgets
-    // ==========================================
+    private List<String> toRow(Budget budget) {
+        return List.of(
+                String.valueOf(budget.getBudgetId()),
+                String.valueOf(budget.getCategory().getCategoryId()),
+                budget.getAmountLimit().toPlainString(),
+                budget.getSpentAmount().toPlainString(),
+                String.valueOf(budget.getMonth()),
+                String.valueOf(budget.getYear())
+        );
+    }
+
+    private List<List<String>> readRecords() {
+        try {
+            return CsvUtils.readAll(path);
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Failed to read budgets from " + path, e
+            );
+        }
+    }
+
+    private void validateHeader(List<String> header) {
+        if (!header.equals(List.of(
+                "id", "categoryId", "amountLimit",
+                "spentAmount", "month", "year"
+        ))) {
+            throw new IllegalStateException(
+                    "Invalid budget CSV header in " + path
+            );
+        }
+    }
 
     private void saveAll(List<Budget> budgets) {
+        createParentDirectory();
 
-        try {
-            createParentDirectory();
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                path,
+                StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING
+        )) {
+            writer.write(HEADER);
+            writer.newLine();
 
-            try (BufferedWriter writer = Files.newBufferedWriter(
-                    path,
-                    StandardOpenOption.CREATE,
-                    StandardOpenOption.TRUNCATE_EXISTING
-            )) {
-
-                writeHeader(writer);
-
-                for (Budget budget : budgets) {
-                    writeBudget(writer, budget);
-                }
+            for (Budget budget : budgets) {
+                CsvUtils.writeRecord(writer, toRow(budget));
             }
 
         } catch (IOException e) {
             throw new IllegalStateException(
-                    "Failed to save budgets.",
-                    e
+                    "Failed to save budgets.", e
+            );
+        }
+    }
+
+    private void createParentDirectory() {
+        try {
+            Path parent = path.getParent();
+
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Failed to create budget directory.", e
             );
         }
     }

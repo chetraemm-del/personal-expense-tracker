@@ -42,10 +42,10 @@ public class CsvTransactionRepository implements TransactionRepository {
 
     @Override
     public void add(Transaction transaction) {
-        if (findById(transaction.getTransactionId()).isPresent()) {
+        if (findById(transaction.getId()).isPresent()) {
             throw new IllegalArgumentException(
                     "Transaction ID already exists: "
-                            + transaction.getTransactionId()
+                            + transaction.getId()
             );
         }
 
@@ -77,8 +77,8 @@ public class CsvTransactionRepository implements TransactionRepository {
         boolean updated = false;
 
         for (int i = 0; i < transactions.size(); i++) {
-            if (transactions.get(i).getTransactionId()
-                    == transaction.getTransactionId()) {
+            if (transactions.get(i).getId()
+                    == transaction.getId()) {
                 transactions.set(i, transaction);
                 updated = true;
                 break;
@@ -88,7 +88,7 @@ public class CsvTransactionRepository implements TransactionRepository {
         if (!updated) {
             throw new IllegalArgumentException(
                     "Transaction not found: "
-                            + transaction.getTransactionId()
+                            + transaction.getId()
             );
         }
 
@@ -100,7 +100,7 @@ public class CsvTransactionRepository implements TransactionRepository {
         List<Transaction> transactions = findAll();
 
         boolean removed = transactions.removeIf(
-                transaction -> transaction.getTransactionId() == id
+                transaction -> transaction.getId() == id
         );
 
         if (!removed) {
@@ -116,7 +116,7 @@ public class CsvTransactionRepository implements TransactionRepository {
     public Optional<Transaction> findById(int id) {
         return findAll().stream()
                 .filter(transaction ->
-                        transaction.getTransactionId() == id)
+                        transaction.getId() == id)
                 .findFirst();
     }
 
@@ -187,7 +187,7 @@ public class CsvTransactionRepository implements TransactionRepository {
 
     private List<String> toRow(Transaction transaction) {
         return List.of(
-                String.valueOf(transaction.getTransactionId()),
+                String.valueOf(transaction.getId()),
                 transaction.getType().name(),
                 transaction.getAmount().toPlainString(),
                 transaction.getDescription(),
