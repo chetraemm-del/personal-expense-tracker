@@ -169,7 +169,6 @@ The core console application, CSV persistence, financial reporting, and automate
 ## Author
 
 **Chetra**  
-IT Student · Full-Stack Developer
 
 - GitHub: [@chetraemm-del](https://github.com/chetraemm-del)
 
