@@ -146,4 +146,43 @@ class CsvUtilsTest {
                 () -> CsvUtils.readAll(file)
         );
     }
+
+    @Test
+    void shouldRejectCharactersAfterClosingQuote() throws IOException {
+        Path file = tempDir.resolve("invalid-quote.csv");
+
+        Files.writeString(file, "1,\"Food\"Invalid,EXPENSE\n");
+
+        assertThrows(
+                IOException.class,
+                () -> CsvUtils.readAll(file)
+        );
+    }
+
+    @Test
+    void shouldRejectQuoteInsideUnquotedField() throws IOException {
+        Path file = tempDir.resolve("invalid-quote.csv");
+
+        Files.writeString(file, "1,Food\"Drinks,EXPENSE\n");
+
+        assertThrows(
+                IOException.class,
+                () -> CsvUtils.readAll(file)
+        );
+    }
+
+    @Test
+    void shouldReadEmptyFields() throws IOException {
+        Path file = tempDir.resolve("empty-fields.csv");
+
+        Files.writeString(file, "1,,EXPENSE\n");
+
+        List<List<String>> records = CsvUtils.readAll(file);
+
+        assertEquals(
+                List.of("1", "", "EXPENSE"),
+                records.get(0)
+        );
+    }
+
 }
