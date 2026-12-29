@@ -166,4 +166,176 @@ class CsvTransactionRepositoryTest {
 
         assertTrue(content.contains("\"Lunch, Coffee\""));
     }
+
+    @Test
+    void shouldRejectInvalidTransactionHeader() throws Exception {
+        Path transactionFile = tempDir.resolve("invalid-header.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(transactionFile, categoryFile);
+
+        Files.writeString(
+                transactionFile,
+                "id,type,amount,description,date,categoryId\n"
+                        + "1,EXPENSE,25.50,Lunch,2026-12-29,1\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvTransactionRepository repository =
+                new CsvTransactionRepository(
+                        transactionFile,
+                        categoryRepository
+                );
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidTransactionAmount() throws Exception {
+        Path transactionFile = tempDir.resolve("invalid-amount.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(transactionFile, categoryFile);
+
+        Files.writeString(
+                transactionFile,
+                "id,type,amount,description,date,categoryId,status\n"
+                        + "1,EXPENSE,abc,Lunch,2026-12-29,1,COMPLETED\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvTransactionRepository repository =
+                new CsvTransactionRepository(
+                        transactionFile,
+                        categoryRepository
+                );
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidTransactionDate() throws Exception {
+        Path transactionFile = tempDir.resolve("invalid-date.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(transactionFile, categoryFile);
+
+        Files.writeString(
+                transactionFile,
+                "id,type,amount,description,date,categoryId,status\n"
+                        + "1,EXPENSE,25.50,Lunch,invalid-date,1,COMPLETED\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvTransactionRepository repository =
+                new CsvTransactionRepository(
+                        transactionFile,
+                        categoryRepository
+                );
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidTransactionType() throws Exception {
+        Path transactionFile = tempDir.resolve("invalid-type.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(transactionFile, categoryFile);
+
+        Files.writeString(
+                transactionFile,
+                "id,type,amount,description,date,categoryId,status\n"
+                        + "1,INVALID,25.50,Lunch,2026-12-29,1,COMPLETED\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvTransactionRepository repository =
+                new CsvTransactionRepository(
+                        transactionFile,
+                        categoryRepository
+                );
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldRejectMissingCategoryReference() throws Exception {
+        Path transactionFile = tempDir.resolve("missing-category.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(transactionFile, categoryFile);
+
+        Files.writeString(
+                transactionFile,
+                "id,type,amount,description,date,categoryId,status\n"
+                        + "1,EXPENSE,25.50,Lunch,2026-12-29,99,COMPLETED\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvTransactionRepository repository =
+                new CsvTransactionRepository(
+                        transactionFile,
+                        categoryRepository
+                );
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldIncludeRecordNumberInTransactionError() throws Exception {
+        Path transactionFile = tempDir.resolve("invalid-record.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(transactionFile, categoryFile);
+
+        Files.writeString(
+                transactionFile,
+                "id,type,amount,description,date,categoryId,status\n"
+                        + "1,EXPENSE,25.50,Lunch,2026-12-29,1,COMPLETED\n"
+                        + "2,EXPENSE,abc,Dinner,2026-12-29,1,COMPLETED\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvTransactionRepository repository =
+                new CsvTransactionRepository(
+                        transactionFile,
+                        categoryRepository
+                );
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+
+        assertTrue(exception.getMessage().contains("record 3"));
+    }
+
 }

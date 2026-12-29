@@ -166,4 +166,133 @@ class CsvBudgetRepositoryTest {
                 saved.getSpentAmount()
         );
     }
+
+    @Test
+    void shouldRejectInvalidBudgetHeader() throws Exception {
+        Path budgetFile = tempDir.resolve("invalid-header.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(budgetFile, categoryFile);
+
+        Files.writeString(
+                budgetFile,
+                "budgetId,categoryId,amountLimit,spentAmount,month,year\n"
+                        + "1,1,500.00,150.00,12,2026\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvBudgetRepository repository =
+                new CsvBudgetRepository(budgetFile, categoryRepository);
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidBudgetAmount() throws Exception {
+        Path budgetFile = tempDir.resolve("invalid-amount.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(budgetFile, categoryFile);
+
+        Files.writeString(
+                budgetFile,
+                "id,categoryId,amountLimit,spentAmount,month,year\n"
+                        + "1,1,invalid,150.00,12,2026\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvBudgetRepository repository =
+                new CsvBudgetRepository(budgetFile, categoryRepository);
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidBudgetMonth() throws Exception {
+        Path budgetFile = tempDir.resolve("invalid-month.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(budgetFile, categoryFile);
+
+        Files.writeString(
+                budgetFile,
+                "id,categoryId,amountLimit,spentAmount,month,year\n"
+                        + "1,1,500.00,150.00,13,2026\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvBudgetRepository repository =
+                new CsvBudgetRepository(budgetFile, categoryRepository);
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldRejectMissingCategoryReference() throws Exception {
+        Path budgetFile = tempDir.resolve("missing-category.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(budgetFile, categoryFile);
+
+        Files.writeString(
+                budgetFile,
+                "id,categoryId,amountLimit,spentAmount,month,year\n"
+                        + "1,99,500.00,150.00,12,2026\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvBudgetRepository repository =
+                new CsvBudgetRepository(budgetFile, categoryRepository);
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldIncludeRecordNumberInBudgetError() throws Exception {
+        Path budgetFile = tempDir.resolve("invalid-record.csv");
+        Path categoryFile = tempDir.resolve("categories.csv");
+
+        createRepository(budgetFile, categoryFile);
+
+        Files.writeString(
+                budgetFile,
+                "id,categoryId,amountLimit,spentAmount,month,year\n"
+                        + "1,1,500.00,150.00,12,2026\n"
+                        + "2,1,invalid,100.00,12,2026\n"
+        );
+
+        CsvCategoryRepository categoryRepository =
+                new CsvCategoryRepository(categoryFile);
+
+        CsvBudgetRepository repository =
+                new CsvBudgetRepository(budgetFile, categoryRepository);
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+
+        assertTrue(exception.getMessage().contains("record 3"));
+    }
+
 }

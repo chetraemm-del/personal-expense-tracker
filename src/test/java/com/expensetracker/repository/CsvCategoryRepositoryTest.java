@@ -91,4 +91,103 @@ class CsvCategoryRepositoryTest {
 
         assertTrue(content.contains("\"Food, Drinks\""));
     }
+
+    @Test
+    void shouldRejectInvalidCsvHeader() throws Exception {
+        Path file = tempDir.resolve("invalid-header.csv");
+
+        Files.writeString(
+                file,
+                "categoryId,categoryName,type\n"
+                        + "1,Food,EXPENSE\n"
+        );
+
+        CsvCategoryRepository repository =
+                new CsvCategoryRepository(file);
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldRejectMissingColumns() throws Exception {
+        Path file = tempDir.resolve("missing-columns.csv");
+
+        Files.writeString(
+                file,
+                "id,name,type\n"
+                        + "1,Food\n"
+        );
+
+        CsvCategoryRepository repository =
+                new CsvCategoryRepository(file);
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidCategoryId() throws Exception {
+        Path file = tempDir.resolve("invalid-id.csv");
+
+        Files.writeString(
+                file,
+                "id,name,type\n"
+                        + "abc,Food,EXPENSE\n"
+        );
+
+        CsvCategoryRepository repository =
+                new CsvCategoryRepository(file);
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidCategoryType() throws Exception {
+        Path file = tempDir.resolve("invalid-type.csv");
+
+        Files.writeString(
+                file,
+                "id,name,type\n"
+                        + "1,Food,INVALID_TYPE\n"
+        );
+
+        CsvCategoryRepository repository =
+                new CsvCategoryRepository(file);
+
+        assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+    }
+
+    @Test
+    void shouldIncludeRecordNumberInErrorMessage() throws Exception {
+        Path file = tempDir.resolve("invalid-record.csv");
+
+        Files.writeString(
+                file,
+                "id,name,type\n"
+                        + "1,Food,EXPENSE\n"
+                        + "abc,Transport,EXPENSE\n"
+        );
+
+        CsvCategoryRepository repository =
+                new CsvCategoryRepository(file);
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                repository::findAll
+        );
+
+        assertTrue(exception.getMessage().contains("record 3"));
+    }
+
 }
